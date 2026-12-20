@@ -1,0 +1,3672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Guidance AI Chatbot — GoalGrid</title>
+  <meta name="description" content="GoalGrid's AI-powered career counseling chatbox with instant built-in career guidance, interactive career quiz, comparisons, study roadmaps, and optional live AI integration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-fallback: #f5e6e2;
+      --rose-dark: #5c3839;
+      --rose-ink: #3d2425;
+      --rose-muted: #7a5253;
+      --rose-primary: #8d5c5e;
+      --rose-primary-hover: #76484a;
+      --rose-soft: #cd9fa0;
+      --rose-blush: #fff0f5;
+      --peach: #f2c1a3;
+      --peach-soft: #fce8da;
+      --surface-glass: rgba(255, 249, 247, 0.88);
+      --surface-strong: rgba(255, 252, 250, 0.96);
+      --surface-sidebar: rgba(252, 242, 239, 0.92);
+      --border-soft: rgba(141, 92, 94, 0.2);
+      --border-strong: rgba(141, 92, 94, 0.36);
+      --shadow-card: 0 18px 45px rgba(74, 41, 42, 0.16);
+      --shadow-soft: 0 6px 20px rgba(74, 41, 42, 0.08);
+      --success: #2f7a57;
+      --success-bg: #e7f5ee;
+      --warn: #8c5a18;
+      --warn-bg: #fdf2e1;
+      --danger: #9e2f38;
+      --danger-bg: #fcebec;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-main: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--rose-ink);
+      background-color: var(--bg-fallback);
+      background-image:
+        linear-gradient(160deg, rgba(247, 230, 226, 0.56), rgba(235, 207, 204, 0.5)),
+        url('https://i.pinimg.com/736x/10/c5/4b/10c54b7d4c35708c144bf80822f178f0.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Subtle drifting petals behind the UI */
+    #petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50% 0 50% 0;
+      opacity: 0.42;
+      animation: petalFall linear forwards;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.45; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(108vh) translateX(70px) rotate(320deg); opacity: 0; }
+    }
+
+    /* Top Header matching GoalGrid Navbar */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      height: 62px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      background-color: var(--rose-dark);
+      background-image:
+        linear-gradient(rgba(74, 42, 43, 0.58), rgba(74, 42, 43, 0.62)),
+        url('https://i.pinimg.com/736x/fc/5f/02/fc5f02a1221630d62baeb3e11bb18d96.jpg');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(56, 29, 30, 0.24);
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .brand-link:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: var(--peach);
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .top-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .top-btn.icon-only {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--peach);
+      flex-shrink: 0;
+    }
+
+    .mode-dot.live {
+      background: #6ee7a8;
+      box-shadow: 0 0 0 3px rgba(110, 231, 168, 0.25);
+    }
+
+    /* Main Workspace Layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 276px;
+      flex-shrink: 0;
+      background: var(--surface-sidebar);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.24s ease, opacity 0.2s ease, transform 0.24s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      border-width: 0;
+      opacity: 0;
+      pointer-events: none;
+      margin-right: -14px;
+    }
+
+    .sidebar-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--rose-primary);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 4px 12px rgba(141, 92, 94, 0.24);
+    }
+
+    .new-chat-btn:hover {
+      background: var(--rose-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--rose-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px 8px 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.81rem;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--rose-primary);
+      background: #fff;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chat-list-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--rose-muted);
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      text-align: left;
+      background: transparent;
+      width: 100%;
+    }
+
+    .chat-item:hover {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: var(--border-soft);
+    }
+
+    .chat-item.active {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .chat-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-item-title {
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--rose-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item-meta {
+      font-size: 0.71rem;
+      color: var(--rose-muted);
+      margin-top: 1px;
+    }
+
+    .chat-del-btn {
+      opacity: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--rose-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .chat-item:hover .chat-del-btn,
+    .chat-item.active .chat-del-btn,
+    .chat-del-btn:focus-visible {
+      opacity: 1;
+    }
+
+    .chat-del-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-settings-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.75);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--rose-dark);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .sidebar-settings-btn:hover {
+      background: #fff;
+      border-color: var(--border-strong);
+    }
+
+    .privacy-note {
+      font-size: 0.7rem;
+      color: var(--rose-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* Main Chat Panel */
+    .chat-panel {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chat-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px 20px 16px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Welcome / Empty State */
+    .welcome-view {
+      max-width: 780px;
+      margin: 18px auto 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-emblem {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #9b6a6c, #c89798);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(141, 92, 94, 0.28);
+    }
+
+    .welcome-view h1 {
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--rose-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .welcome-subtitle {
+      font-size: 0.94rem;
+      color: var(--rose-muted);
+      max-width: 600px;
+      line-height: 1.6;
+    }
+
+    .prompt-grid {
+      width: 100%;
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .prompt-card {
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-strong);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .prompt-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 24px rgba(92, 56, 57, 0.11);
+    }
+
+    .prompt-card-title {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--rose-dark);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .prompt-card-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--peach-soft);
+      color: var(--rose-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .prompt-card-desc {
+      font-size: 0.77rem;
+      color: var(--rose-muted);
+      line-height: 1.45;
+    }
+
+    .welcome-hint {
+      margin-top: 4px;
+      font-size: 0.77rem;
+      color: var(--rose-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      color: var(--rose-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      font-size: inherit;
+    }
+
+    .inline-link-btn:hover {
+      color: var(--rose-dark);
+    }
+
+    /* Messages */
+    .msg-row {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #956768, #c79697);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: 0 4px 12px rgba(141, 92, 94, 0.22);
+    }
+
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 82%;
+      min-width: 0;
+    }
+
+    .msg-row.user .msg-wrap {
+      align-items: flex-end;
+    }
+
+    .msg-row.assistant .msg-wrap {
+      max-width: min(88%, 740px);
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.62;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--rose-primary);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 6px 16px rgba(118, 72, 74, 0.22);
+      white-space: pre-wrap;
+    }
+
+    .msg-row.assistant .bubble {
+      background: var(--surface-strong);
+      color: var(--rose-ink);
+      border: 1px solid var(--border-soft);
+      border-bottom-left-radius: 5px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .msg-row.assistant .bubble.error-bubble {
+      background: var(--danger-bg);
+      border-color: rgba(158, 47, 56, 0.28);
+      color: #6b1d23;
+    }
+
+    .msg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--rose-muted);
+      padding-left: 2px;
+    }
+
+    /* Markdown Content inside assistant bubbles */
+    .md h2, .md h3, .md h4 {
+      color: var(--rose-dark);
+      margin: 14px 0 6px;
+      line-height: 1.3;
+    }
+
+    .md h2:first-child, .md h3:first-child, .md h4:first-child {
+      margin-top: 0;
+    }
+
+    .md h2 { font-size: 1.08rem; }
+    .md h3 { font-size: 0.98rem; }
+    .md h4 { font-size: 0.9rem; }
+
+    .md p {
+      margin: 0 0 9px;
+    }
+
+    .md p:last-child {
+      margin-bottom: 0;
+    }
+
+    .md ul, .md ol {
+      margin: 6px 0 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .md li {
+      padding-left: 2px;
+    }
+
+    .md blockquote {
+      border-left: 3px solid var(--rose-soft);
+      padding: 6px 12px;
+      margin: 8px 0;
+      background: rgba(248, 204, 170, 0.16);
+      border-radius: 0 8px 8px 0;
+      color: var(--rose-dark);
+      font-size: 0.87rem;
+    }
+
+    .md code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83em;
+      background: rgba(141, 92, 94, 0.1);
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: var(--rose-dark);
+    }
+
+    .md pre {
+      position: relative;
+      background: #2f1f20;
+      color: #fdf2ef;
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 8px 0 10px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .md pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .code-copy-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .code-copy-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .md hr {
+      border: none;
+      border-top: 1px solid var(--border-soft);
+      margin: 12px 0;
+    }
+
+    .md a {
+      color: var(--rose-primary);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 9px 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .md table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 440px;
+    }
+
+    .md th, .md td {
+      text-align: left;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .md th {
+      background: rgba(205, 159, 160, 0.2);
+      color: var(--rose-dark);
+      font-weight: 600;
+    }
+
+    .md tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Message Actions */
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      opacity: 0.82;
+      transition: opacity 0.15s ease;
+    }
+
+    .msg-row:hover .msg-actions {
+      opacity: 1;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--rose-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: var(--border-soft);
+      color: var(--rose-dark);
+    }
+
+    .action-btn.primary-outline {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: var(--border-strong);
+      color: var(--rose-primary);
+    }
+
+    /* Follow-up chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .suggestion-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 252, 250, 0.92);
+      color: var(--rose-dark);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease, border-color 0.16s ease;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--rose-primary);
+      border-color: var(--rose-primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Typing Indicator */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose-soft);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Scroll to bottom floating pill */
+    .scroll-bottom-btn {
+      position: absolute;
+      right: 22px;
+      bottom: 108px;
+      z-index: 10;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-strong);
+      color: var(--rose-dark);
+      box-shadow: 0 6px 18px rgba(74, 41, 42, 0.16);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .scroll-bottom-btn.show {
+      display: flex;
+    }
+
+    .scroll-bottom-btn:hover {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* Composer Area */
+    .composer-area {
+      flex-shrink: 0;
+      padding: 12px 20px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(255, 248, 245, 0.85);
+    }
+
+    .composer-form {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 9px 10px 9px 15px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(74, 41, 42, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--rose-primary);
+      box-shadow: 0 8px 22px rgba(141, 92, 94, 0.14);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      max-height: 150px;
+      min-height: 24px;
+      padding: 4px 0;
+      color: var(--rose-ink);
+    }
+
+    .composer-input::placeholder {
+      color: #a48283;
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: none;
+      background: var(--rose-primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.14s ease, opacity 0.18s ease;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--rose-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .send-btn.stop {
+      background: var(--danger);
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: var(--rose-muted);
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(45, 24, 25, 0.44);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      background: #fffaf8;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(45, 24, 25, 0.28);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(252, 241, 237, 0.8);
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      color: var(--rose-dark);
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--rose-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--rose-blush);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      background: rgba(141, 92, 94, 0.09);
+      border-radius: 12px;
+    }
+
+    .mode-opt {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--rose-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-opt.active {
+      background: #fff;
+      color: var(--rose-dark);
+      box-shadow: 0 3px 10px rgba(74, 41, 42, 0.1);
+    }
+
+    .info-callout {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--peach-soft);
+      border: 1px solid rgba(141, 92, 94, 0.18);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: var(--rose-dark);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--rose-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--rose-primary);
+      box-shadow: 0 0 0 3px rgba(141, 92, 94, 0.12);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.45;
+    }
+
+    .field-hint {
+      font-size: 0.73rem;
+      color: var(--rose-muted);
+      line-height: 1.4;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .key-row input {
+      flex: 1;
+    }
+
+    .ghost-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--rose-dark);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .ghost-btn:hover {
+      background: var(--rose-blush);
+    }
+
+    .ghost-btn.danger {
+      color: var(--danger);
+      border-color: rgba(158, 47, 56, 0.3);
+    }
+
+    .ghost-btn.danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .primary-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--rose-primary);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--rose-primary-hover);
+    }
+
+    .test-status {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .test-status.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(47, 122, 87, 0.25);
+    }
+
+    .test-status.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(158, 47, 56, 0.25);
+    }
+
+    .test-status.pending {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid rgba(140, 90, 24, 0.22);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(252, 241, 237, 0.6);
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--rose-dark);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(45, 24, 25, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile drawer backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 24, 25, 0.38);
+      z-index: 30;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .prompt-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sidebar {
+        position: fixed;
+        top: 70px;
+        left: 10px;
+        bottom: 10px;
+        z-index: 40;
+        width: min(292px, calc(100vw - 32px));
+        opacity: 1;
+      }
+      .sidebar.collapsed {
+        width: min(292px, calc(100vw - 32px));
+        transform: translateX(-115%);
+        opacity: 0;
+        margin-right: 0;
+      }
+      .drawer-backdrop.open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 0 10px;
+        height: 58px;
+      }
+      .brand-title {
+        display: none;
+      }
+      .hide-xs {
+        display: none;
+      }
+      .app-shell {
+        padding: 8px;
+        gap: 8px;
+      }
+      .chat-scroll {
+        padding: 16px 12px 12px;
+      }
+      .prompt-grid {
+        grid-template-columns: 1fr;
+      }
+      .msg-wrap {
+        max-width: 90%;
+      }
+      .msg-row.assistant .msg-wrap {
+        max-width: 92%;
+      }
+      .composer-area {
+        padding: 10px 10px 12px;
+      }
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+      }
+      .mode-switch {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(141, 92, 94, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(141, 92, 94, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="toggleSidebarBtn" class="top-btn icon-only" type="button" title="Toggle chat history" aria-label="Toggle chat history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="brand-link" href="./index.html" title="Back to GoalGrid Home">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>GoalGrid</span>
+      </a>
+      <span class="brand-title">Career Guidance AI</span>
+    </div>
+
+    <div class="topbar-right">
+      <button id="modeBadgeBtn" class="top-btn" type="button" title="Configure AI mode & API key">
+        <span id="modeDot" class="mode-dot"></span>
+        <span id="modeLabel">Built-in AI</span>
+      </button>
+      <button id="exportBtn" class="top-btn icon-only" type="button" title="Export conversation as Markdown" aria-label="Export conversation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button id="headerNewBtn" class="top-btn" type="button" title="Start a new chat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="hide-xs">New Chat</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversation history">
+      <div class="sidebar-header">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Conversation
+        </button>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchChatsInput" class="search-input" type="search" placeholder="Search chats..." aria-label="Search chats">
+        </div>
+      </div>
+
+      <div id="chatList" class="chat-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="openSettingsBtn" class="sidebar-settings-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>AI Provider &amp; Settings</span>
+        </button>
+        <p class="privacy-note">Chats and optional API keys are saved locally in your browser only.</p>
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-panel">
+      <div id="chatScroll" class="chat-scroll" role="log" aria-live="polite" aria-label="Career counseling conversation">
+        <div id="welcomeView" class="welcome-view">
+          <div class="welcome-emblem" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
+          <h1>Career Guidance AI</h1>
+          <p class="welcome-subtitle">
+            Ask anything about careers, streams, entrance exams, roadmaps, skills, or interviews. Works instantly out of the box—and supports live Gemini, OpenAI, Groq, or custom AI models anytime.
+          </p>
+
+          <div class="prompt-grid" id="promptGrid">
+            <button class="prompt-card" type="button" data-prompt="Help me find the right career with a guided quiz">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                Find My Career
+              </span>
+              <span class="prompt-card-desc">Take a quick 5-step interactive quiz to get tailored career matches.</span>
+            </button>
+
+            <button class="prompt-card" type="button" data-prompt="Compare Software Engineering vs Data Science">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                Compare Careers
+              </span>
+              <span class="prompt-card-desc">Side-by-side table of degrees, pay, daily work, and fit.</span>
+            </button>
+
+            <button class="prompt-card" type="button" data-prompt="Give me a step-by-step study roadmap to become a UI/UX Designer">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
+                Study Roadmap
+              </span>
+              <span class="prompt-card-desc">Phase-by-phase learning plan from beginner to your first role.</span>
+            </button>
+
+            <button class="prompt-card" type="button" data-prompt="Which entrance exams and degrees should I know about after 12th?">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+                Exams &amp; Degrees
+              </span>
+              <span class="prompt-card-desc">JEE, NEET, CLAT, CAT, GATE, UPSC, CUET, SAT, GRE &amp; more.</span>
+            </button>
+
+            <button class="prompt-card" type="button" data-prompt="What career options do I have after choosing Commerce, Science, or Arts?">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                Stream Guidance
+              </span>
+              <span class="prompt-card-desc">Explore careers across PCM, PCB, Commerce &amp; Humanities.</span>
+            </button>
+
+            <button class="prompt-card" type="button" data-prompt="Help me prepare my resume and practice interview questions">
+              <span class="prompt-card-title">
+                <span class="prompt-card-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+                Resume &amp; Interviews
+              </span>
+              <span class="prompt-card-desc">ATS resume bullets, STAR stories &amp; common interview prep.</span>
+            </button>
+          </div>
+
+          <p class="welcome-hint">
+            Want unlimited open-ended LLM answers?
+            <button id="welcomeSettingsLink" class="inline-link-btn" type="button">Connect a free Gemini, Groq, or OpenAI key</button>
+          </p>
+        </div>
+
+        <div id="messagesList" class="chat-container"></div>
+      </div>
+
+      <button id="scrollBottomBtn" class="scroll-bottom-btn" type="button" title="Scroll to latest message" aria-label="Scroll to latest message">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <!-- Composer -->
+      <div class="composer-area">
+        <form id="composerForm" class="composer-form" autocomplete="off">
+          <div class="composer-box">
+            <textarea id="chatInput" class="composer-input" rows="1" placeholder="Ask about a career, compare two paths, or say 'take quiz'..." aria-label="Type your career question"></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message" title="Send message" disabled>
+              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <svg id="stopIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+          </div>
+          <div class="composer-footer">
+            <span>Enter to send · Shift+Enter for new line</span>
+            <span id="composerModeHint">Mode: Built-in Career Counselor</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">AI Provider &amp; Settings</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button" aria-label="Close settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mode-switch" role="tablist" aria-label="AI Mode">
+          <button id="modeBuiltinBtn" class="mode-opt active" type="button" role="tab">Built-in Counselor (Free)</button>
+          <button id="modeLiveBtn" class="mode-opt" type="button" role="tab">Live AI (Your API Key)</button>
+        </div>
+
+        <div id="builtinInfo" class="info-callout">
+          <strong>Built-in Career Counselor</strong> runs completely in your browser with zero setup—covering 22 career fields, an interactive 5-step career discovery quiz, side-by-side comparisons, roadmaps, entrance exams (India &amp; global), stream advice, and resume/interview coaching.
+        </div>
+
+        <div id="liveConfigSection" class="hidden" style="display:flex;flex-direction:column;gap:13px;">
+          <div class="info-callout">
+            Connect your own API key to chat with a real LLM directly from your browser. Because this site is hosted statically on GitHub Pages, your key is stored <strong>only in this browser's localStorage</strong> and never sent anywhere except the provider you select.
+          </div>
+
+          <div class="field">
+            <label for="providerSelect">Provider</label>
+            <select id="providerSelect">
+              <option value="gemini">Google Gemini (Free tier available via AI Studio)</option>
+              <option value="groq">Groq (Fast open-source models, free tier available)</option>
+              <option value="openai">OpenAI (GPT-4o / GPT-4.1)</option>
+              <option value="custom">Custom OpenAI-Compatible (OpenRouter, Ollama, etc.)</option>
+            </select>
+          </div>
+
+          <div id="customUrlField" class="field hidden">
+            <label for="customBaseUrlInput">Base URL</label>
+            <input id="customBaseUrlInput" type="url" placeholder="https://openrouter.ai/api/v1">
+            <span class="field-hint">Should end with <code>/v1</code> (the app appends <code>/chat/completions</code>).</span>
+          </div>
+
+          <div class="field">
+            <label for="apiKeyInput">API Key</label>
+            <div class="key-row">
+              <input id="apiKeyInput" type="password" placeholder="Paste your API key here">
+              <button id="toggleKeyBtn" class="ghost-btn" type="button">Show</button>
+            </div>
+            <span id="providerKeyHint" class="field-hint">Get a free key at Google AI Studio (aistudio.google.com).</span>
+          </div>
+
+          <div class="field">
+            <label for="modelInput">Model Name</label>
+            <input id="modelInput" type="text" list="modelSuggestions" placeholder="gemini-2.5-flash">
+            <datalist id="modelSuggestions"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="tempInput">Creativity (Temperature) <span id="tempVal">0.7</span></label>
+            <input id="tempInput" type="range" min="0.1" max="1.2" step="0.1" value="0.7">
+          </div>
+
+          <div class="field">
+            <label for="systemPromptInput">Counselor System Prompt</label>
+            <textarea id="systemPromptInput"></textarea>
+          </div>
+
+          <div id="testStatus" class="test-status"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="testConnBtn" class="ghost-btn hidden" type="button">Test Connection</button>
+          <button id="clearKeyBtn" class="ghost-btn danger hidden" type="button">Remove Key</button>
+        </div>
+        <div class="modal-footer-right">
+          <button id="cancelSettingsBtn" class="ghost-btn" type="button">Cancel</button>
+          <button id="saveSettingsBtn" class="primary-btn" type="button">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------------- Constants & Storage ---------------- */
+      const STORAGE_CHATS = 'goalgrid_career_ai_chats_v1';
+      const STORAGE_ACTIVE = 'goalgrid_career_ai_active_v1';
+      const STORAGE_SETTINGS = 'goalgrid_career_ai_settings_v1';
+
+      const DEFAULT_SYSTEM_PROMPT =
+        'You are GoalGrid Career AI, a warm, empathetic, practical, and realistic career counselor for students and early-career professionals. ' +
+        'Give structured, actionable guidance using clean Markdown (headings, bullet points, comparison tables when helpful). ' +
+        'Cover both Indian education paths (e.g., CBSE/ICSE streams, JEE, NEET, CLAT, CAT, GATE, UPSC, CUET, CA, LPA salaries) and global alternatives (SAT, GRE, GMAT, USD ranges) when relevant. ' +
+        'Keep salary numbers framed as typical ranges, encourage exploring strengths and interests, and end with 1 helpful follow-up question to guide the student further.';
+
+      const PROVIDER_META = {
+        gemini: {
+          label: 'Gemini',
+          defaultModel: 'gemini-2.5-flash',
+          models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+          hint: 'Get a free API key from Google AI Studio (aistudio.google.com/apikey).'
+        },
+        groq: {
+          label: 'Groq',
+          defaultModel: 'llama-3.3-70b-versatile',
+          models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gemma2-9b-it'],
+          hint: 'Get a free API key from Groq Console (console.groq.com/keys).'
+        },
+        openai: {
+          label: 'OpenAI',
+          defaultModel: 'gpt-4o-mini',
+          models: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o'],
+          hint: 'Get an API key from OpenAI Platform (platform.openai.com/api-keys).'
+        },
+        custom: {
+          label: 'Custom AI',
+          defaultModel: 'openai/gpt-4o-mini',
+          models: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'meta-llama/llama-3.3-70b-instruct'],
+          hint: 'Works with OpenRouter, Ollama, LM Studio, or any OpenAI-compatible server with CORS enabled.'
+        }
+      };
+
+      const DEFAULT_SETTINGS = {
+        mode: 'builtin',
+        provider: 'gemini',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        customBaseUrl: 'https://openrouter.ai/api/v1',
+        temperature: 0.7,
+        systemPrompt: DEFAULT_SYSTEM_PROMPT
+      };
+
+      const safeStorage = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch {
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch {
+            /* ignore quota / privacy errors */
+          }
+        }
+      };
+
+      /* ---------------- Career Knowledge Base (22 Fields) ---------------- */
+      const CAREERS = [
+        {
+          id: 'software',
+          name: 'Software Engineering',
+          aliases: ['software engineer', 'software', 'coding', 'programmer', 'developer', 'sde', 'swe', 'computer science', 'cse', 'web dev', 'web development', 'app dev', 'full stack', 'backend', 'frontend', 'it job', 'tech'],
+          summary: 'Design, build, test, and maintain web apps, mobile apps, cloud platforms, and core software systems used worldwide.',
+          traits: ['tech', 'building', 'logic', 'math', 'money', 'remote', 'stability', 'growth'],
+          subjects: ['cs', 'math', 'physics'],
+          education: 'B.Tech / B.E. in CS or IT, BCA + MCA, B.Sc CS, or strong self-taught portfolio + CS fundamentals.',
+          exams: 'JEE Main/Advanced, BITSAT, VITEEE, CUET (India) · SAT, AP CS (Global).',
+          skills: ['One core language (Python, Java, or JavaScript/TypeScript)', 'Data Structures & Algorithms (DSA)', 'Git, SQL & REST APIs', 'HTML/CSS + React or Node.js/Django', 'System Design & Cloud basics (AWS/GCP/Docker)'],
+          roadmap: [
+            'Pick one language (Python or JS) and master variables, loops, functions, and OOP.',
+            'Build 3 real projects (e.g., portfolio site, full-stack tracker, API-backed app) and host them on GitHub.',
+            'Practice DSA consistently (arrays, trees, graphs, DP) for internships and product-company interviews.',
+            'Apply for internships, hackathons, and open-source contributions to land your first SDE role.'
+          ],
+          salary: 'India: ₹5–15 LPA entry · ₹18–45+ LPA mid-senior | Global: $75k–$120k entry · $140k–$230k+ mid-senior',
+          pros: ['Strong remote/hybrid flexibility and global opportunities', 'High earning ceiling without mandatory postgraduate degree', 'Creative problem-solving every day'],
+          cons: ['Continuous learning required as tools evolve', 'Technical interviews can be demanding', 'Long screen hours'],
+          related: ['data-ai', 'cybersecurity', 'product-mgmt']
+        },
+        {
+          id: 'data-ai',
+          name: 'Data Science & AI/ML',
+          aliases: ['data science', 'data scientist', 'ai', 'ml', 'machine learning', 'artificial intelligence', 'data analyst', 'analytics', 'deep learning', 'gen ai', 'llm', 'nlp'],
+          summary: 'Turn raw data into predictions, dashboards, and intelligent AI systems—from recommendation engines to generative AI apps.',
+          traits: ['tech', 'analyzing', 'math', 'research', 'money', 'growth'],
+          subjects: ['math', 'cs', 'physics', 'economics'],
+          education: 'B.Tech in CS/AI/DS, B.Sc Statistics/Math/Data Science, optionally followed by M.Tech/MS in AI or Data Science.',
+          exams: 'JEE, CUET, ISI Entrance, GATE (DA/CS) · GRE for MS abroad.',
+          skills: ['Python (NumPy, Pandas, Scikit-learn)', 'SQL & Data Visualization (Tableau / Power BI)', 'Probability, Statistics & Linear Algebra', 'Machine Learning & PyTorch/TensorFlow', 'LLM Engineering, RAG & MLOps basics'],
+          roadmap: [
+            'Master Python, SQL, and descriptive statistics using real public datasets (Kaggle).',
+            'Learn supervised/unsupervised ML and build 2–3 end-to-end projects with clear business metrics.',
+            'Specialize in either Analytics (BI/experimentation), ML Engineering (deployment), or GenAI apps.',
+            'Publish case studies on GitHub/Medium and target Data Analyst or ML Intern roles.'
+          ],
+          salary: 'India: ₹6–16 LPA entry · ₹20–50+ LPA mid-senior | Global: $80k–$130k entry · $150k–$250k+ mid-senior',
+          pros: ['Fast-growing demand across healthcare, finance, retail, and tech', 'Blends math, coding, and business storytelling', 'High impact and strong pay'],
+          cons: ['Data cleaning takes more time than glamorous modeling', 'Heavy competition at pure entry level', 'Requires solid math intuition'],
+          related: ['software', 'biotech', 'finance']
+        },
+        {
+          id: 'cybersecurity',
+          name: 'Cybersecurity & Ethical Hacking',
+          aliases: ['cybersecurity', 'cyber security', 'ethical hacking', 'hacker', 'infosec', 'security analyst', 'penetration testing', 'pentest', 'soc analyst'],
+          summary: 'Protect organizations, networks, cloud systems, and user data from attacks by finding vulnerabilities before bad actors do.',
+          traits: ['tech', 'analyzing', 'logic', 'building', 'stability', 'growth'],
+          subjects: ['cs', 'math', 'physics'],
+          education: 'B.Tech CS/IT/Cybersecurity, BCA/MCA, or IT degree paired with recognized certifications.',
+          exams: 'JEE, CUET, NFSU Entrance (India) · Certifications: CompTIA Security+, CEH, OSCP, AWS Security.',
+          skills: ['Networking (TCP/IP, DNS, HTTP, Firewalls)', 'Linux & Bash/Python scripting', 'Web security (OWASP Top 10)', 'SIEM tools, log analysis & incident response', 'Cloud security & threat modeling'],
+          roadmap: [
+            'Learn Linux fundamentals, networking basics, and how web apps actually work.',
+            'Practice legally in sandboxes like TryHackMe, Hack The Box, and OverTheWire.',
+            'Earn an entry certification (Google Cybersecurity or CompTIA Security+).',
+            'Start as a SOC Analyst, Junior Security Engineer, or bug-bounty researcher.'
+          ],
+          salary: 'India: ₹5–12 LPA entry · ₹16–40+ LPA mid-senior | Global: $75k–$115k entry · $130k–$210k+ mid-senior',
+          pros: ['Chronic talent shortage means strong job security', 'Hands-on detective work with constant variety', 'High pay for specialized roles'],
+          cons: ['High responsibility during real security incidents', 'Sometimes involves on-call shifts', 'Constant need to track new threats'],
+          related: ['software', 'data-ai', 'electrical']
+        },
+        {
+          id: 'uiux',
+          name: 'UI/UX & Product Design',
+          aliases: ['ui/ux', 'ui ux', 'ux designer', 'ui designer', 'product design', 'product designer', 'graphic design', 'design', 'interaction design', 'figma'],
+          summary: 'Research user needs and craft intuitive, beautiful interfaces and digital experiences for apps, websites, and physical-digital products.',
+          traits: ['creative', 'helping', 'analyzing', 'tech', 'remote', 'autonomy'],
+          subjects: ['art', 'cs', 'psychology', 'english'],
+          education: 'B.Des / M.Des (Interaction/Visual Design), HCI, or any degree + a standout UX case-study portfolio.',
+          exams: 'UCEED, CEED, NID DAT, NIFT, MITID (India).',
+          skills: ['Figma (auto-layout, components, prototyping)', 'User research, interviews & usability testing', 'Wireframing, information architecture & design systems', 'Typography, color theory & accessibility (WCAG)', 'Basic HTML/CSS helps hugely in tech teams'],
+          roadmap: [
+            'Learn visual design basics (hierarchy, spacing, contrast) by recreating 5 favorite app screens in Figma.',
+            'Study UX research, user flows, and accessibility principles.',
+            'Create 3 in-depth case studies showing the problem, research, iterations, and final prototype.',
+            'Apply for Product/UX Design internships and gather feedback in design communities.'
+          ],
+          salary: 'India: ₹4–12 LPA entry · ₹15–38+ LPA mid-senior | Global: $65k–$105k entry · $115k–$190k+ mid-senior',
+          pros: ['Blends empathy, creativity, and technology', 'No coding prerequisite to start', 'Portfolio matters far more than college brand'],
+          cons: ['Subjective feedback cycles can be tiring', 'Entry-level market is competitive without strong case studies', 'Constant balancing of business goals vs user ideal'],
+          related: ['product-mgmt', 'architecture', 'marketing']
+        },
+        {
+          id: 'product-mgmt',
+          name: 'Product Management',
+          aliases: ['product management', 'product manager', 'pm', 'apm', 'business analyst', 'tech management'],
+          summary: 'Act as the bridge between users, engineers, designers, and business teams—deciding what to build, why it matters, and how to measure success.',
+          traits: ['leading', 'analyzing', 'communication', 'tech', 'money', 'growth'],
+          subjects: ['economics', 'business', 'cs', 'psychology', 'math'],
+          education: 'Any degree (B.Tech, BBA, Economics, Design) + strong product sense; MBA helps later but is optional.',
+          exams: 'CAT, GMAT (if pursuing MBA); otherwise case interviews & APM programs.',
+          skills: ['User research & problem framing', 'Writing PRDs & prioritizing roadmaps', 'Product analytics (SQL, A/B testing, funnels)', 'Stakeholder communication & negotiation', 'Basic UX and technical fluency'],
+          roadmap: [
+            'Practice writing product teardowns of apps you use daily (what works, what you would fix & why).',
+            'Learn SQL, basic analytics metrics (retention, CAC, LTV), and Agile/Scrum workflows.',
+            'Transition via internships, Associate PM (APM) programs, or adjacent roles (Software, UX, Analytics).',
+            'Build a portfolio of shipped side-projects or feature improvements with measurable outcomes.'
+          ],
+          salary: 'India: ₹8–18 LPA entry (APM) · ₹25–55+ LPA mid-senior | Global: $85k–$130k entry · $140k–$240k+ mid-senior',
+          pros: ['High ownership, visibility, and leadership growth', 'Great blend of strategy, creativity, and people skills', 'Strong pathway to founder/VP roles'],
+          cons: ['Responsibility without direct authority over engineers', 'Heavy meeting load', 'Very few pure fresher roles'],
+          related: ['uiux', 'software', 'entrepreneurship']
+        },
+        {
+          id: 'medicine',
+          name: 'Medicine & Healthcare',
+          aliases: ['doctor', 'medicine', 'mbbs', 'medical', 'healthcare', 'surgeon', 'dentist', 'bds', 'nursing', 'physiotherapy', 'pharmacy', 'bpharm', 'neet'],
+          summary: 'Diagnose, treat, and prevent illness across clinical practice, surgery, dentistry, nursing, physiotherapy, or pharmacy.',
+          traits: ['helping', 'impact', 'science', 'stability', 'memory'],
+          subjects: ['biology', 'chemistry', 'physics'],
+          education: 'MBBS (5.5 yrs) + MD/MS specialization; alternatives include BDS, B.Pharm, B.Sc Nursing, BPT (Physiotherapy), or Allied Health Sciences.',
+          exams: 'NEET UG, NEET PG, INI-CET (India) · MCAT (US/Canada), UCAT (UK).',
+          skills: ['Deep biological & clinical knowledge', 'Diagnostic reasoning under pressure', 'Patient empathy & clear communication', 'Stamina, ethics & teamwork', 'Lifelong learning as treatments evolve'],
+          roadmap: [
+            'Take PCB (Physics, Chemistry, Biology) in high school and build rock-solid NCERT/core foundations.',
+            'Prepare consistently for NEET (or also keep Allied Health, Biotech, and Psychology options open).',
+            'Complete degree + clinical internship rotations to discover which specialty suits your temperament.',
+            'Pursue postgraduate specialization (MD/MS/M.Pharm) or hospital/research fellowship.'
+          ],
+          salary: 'India: ₹6–12 LPA junior doctor · ₹18–60+ LPA specialist | Global: $65k–$90k resident · $200k–$400k+ attending physician',
+          pros: ['Unmatched social respect and tangible human impact', 'Deep long-term job stability worldwide', 'Clear structured progression'],
+          cons: ['Long training timeline (7–11 years for specialists)', 'Intense exams, shifts, and emotional weight', 'Delayed financial payoff early on'],
+          related: ['biotech', 'psychology', 'environment']
+        },
+        {
+          id: 'psychology',
+          name: 'Psychology & Counseling',
+          aliases: ['psychology', 'psychologist', 'therapist', 'counselor', 'counselling', 'mental health', 'clinical psychology', 'human behavior'],
+          summary: 'Study how people think, feel, and behave—applying it in clinical therapy, school/career counseling, UX research, or organizational HR.',
+          traits: ['helping', 'impact', 'communication', 'research', 'analyzing', 'autonomy'],
+          subjects: ['psychology', 'biology', 'english', 'sociology'],
+          education: 'BA/B.Sc Psychology → MA/M.Sc (Clinical/Counseling/Organizational) → M.Phil/RCI license (India) or PsyD/PhD for clinical practice.',
+          exams: 'CUET UG/PG, Christ/NMIMS/TISS entrances (India) · GRE Psych for abroad.',
+          skills: ['Active listening & non-judgmental empathy', 'Psychological assessment & research methods', 'Statistics & experimental design', 'Counseling frameworks (CBT, ACT, person-centered)', 'Ethical boundaries & report writing'],
+          roadmap: [
+            'Pursue BA or B.Sc in Psychology (any stream works after 12th in most Indian colleges!).',
+            'Intern with NGOs, clinics, schools, or HR teams to see which branch energizes you most.',
+            'Pick a Master’s specialization: Clinical, Counseling, Organizational (I/O), Neuro, or Sports Psychology.',
+            'Obtain required clinical licensing if offering therapy, or enter corporate UX/People roles.'
+          ],
+          salary: 'India: ₹3–7 LPA entry · ₹10–25+ LPA experienced / private practice | Global: $50k–$75k entry · $90k–$150k+ licensed',
+          pros: ['Deeply meaningful work with growing global demand', 'Versatile (therapy, HR, UX research, sports, education)', 'Strong independent practice potential'],
+          cons: ['Clinical counseling usually requires a Master’s + licensing', 'Lower initial pay compared to tech', 'Requires strong emotional self-care'],
+          related: ['medicine', 'teaching', 'uiux']
+        },
+        {
+          id: 'biotech',
+          name: 'Biotechnology & Life Sciences',
+          aliases: ['biotech', 'biotechnology', 'genetics', 'microbiology', 'biomedical', 'bioinformatics', 'life sciences', 'pharma research'],
+          summary: 'Use biology and technology to develop vaccines, gene therapies, sustainable crops, diagnostic tools, and bioinformatics pipelines.',
+          traits: ['research', 'science', 'analyzing', 'impact', 'logic'],
+          subjects: ['biology', 'chemistry', 'math', 'cs'],
+          education: 'B.Tech/B.Sc Biotechnology, Bioinformatics, Genetics, or Biomedical Engineering → M.Sc/M.Tech/PhD for R&D leadership.',
+          exams: 'JEE, NEET, CUET, IAT (IISER), GATE (BT/XL), GAT-B (India) · GRE (Global).',
+          skills: ['Molecular biology & wet-lab techniques', 'Bioinformatics (Python/R for genomic data)', 'Scientific writing & experimental design', 'Biostatistics & regulatory standards', 'Critical literature review'],
+          roadmap: [
+            'Combine biology with chemistry—and learn Python/R early if you enjoy computational biology.',
+            'Apply for undergraduate summer research fellowships (IISERs, IITs, CSIR labs).',
+            'Choose between Wet-Lab R&D, Bioinformatics/Data, Biopharma QA/Regulatory, or Clinical Trials.',
+            'Pursue a specialized Master’s or join biotech/pharma companies directly after B.Tech.'
+          ],
+          salary: 'India: ₹3.5–8 LPA entry · ₹12–30+ LPA R&D/Bioinformatics | Global: $60k–$85k entry · $110k–$165k+ senior',
+          pros: ['Cutting-edge impact in health, food, and climate', 'Bioinformatics blends biology with high-paying tech', 'Global research community'],
+          cons: ['Senior R&D roles often expect a Master’s or PhD', 'Domestic entry-level lab pay can be modest', 'Research timelines are patient and iterative'],
+          related: ['medicine', 'data-ai', 'environment']
+        },
+        {
+          id: 'mechanical',
+          name: 'Mechanical & Robotics Engineering',
+          aliases: ['mechanical', 'mechanical engineer', 'robotics', 'automobile', 'automotive', 'mechatronics', 'cad', 'manufacturing'],
+          summary: 'Design, simulate, and build physical machines—from EV powertrains and autonomous robots to turbines, medical devices, and HVAC systems.',
+          traits: ['building', 'logic', 'math', 'fieldwork', 'stability'],
+          subjects: ['physics', 'math', 'cs'],
+          education: 'B.Tech / B.E. in Mechanical, Mechatronics, or Automotive Engineering; M.Tech/MS for Robotics or Aerospace.',
+          exams: 'JEE Main/Advanced, BITSAT, State CETs, GATE (ME) · GRE (Global).',
+          skills: ['CAD/CAM (SolidWorks, CATIA, Fusion 360)', 'Simulation (ANSYS / FEA / CFD)', 'Thermodynamics, mechanics & materials', 'Embedded/ROS & Python/C++ for robotics', 'Manufacturing & GD&T basics'],
+          roadmap: [
+            'Build strong foundations in physics, statics, dynamics, and engineering drawing.',
+            'Join college robotics, Formula Student, Baja, or aero clubs for real hands-on builds.',
+            'Master one CAD tool + one simulation or robotics stack (ROS2/Arduino).',
+            'Intern at EV, manufacturing, industrial automation, or robotics startups.'
+          ],
+          salary: 'India: ₹4–9 LPA core entry · ₹12–32+ LPA specialist/EV/robotics | Global: $70k–$95k entry · $110k–$160k+ senior',
+          pros: ['Tangible work—you see real machines move', 'EV, robotics, and automation are booming', 'Broad global demand across industries'],
+          cons: ['Slower early pay ramp than pure software unless in EV/robotics/abroad', 'Often on-site in labs or plants', 'Longer hardware iteration cycles'],
+          related: ['electrical', 'aviation', 'civil']
+        },
+        {
+          id: 'electrical',
+          name: 'Electrical, Electronics & VLSI',
+          aliases: ['electrical', 'ece', 'eee', 'electronics', 'vlsi', 'semiconductor', 'chip design', 'embedded systems', 'iot'],
+          summary: 'Power the modern world—designing microchips (VLSI), embedded systems, IoT devices, telecom networks, and renewable power grids.',
+          traits: ['building', 'tech', 'math', 'logic', 'growth', 'money'],
+          subjects: ['physics', 'math', 'cs'],
+          education: 'B.Tech / B.E. in ECE, EEE, or Electrical Engineering; M.Tech/MS in VLSI or Embedded Systems opens top chip roles.',
+          exams: 'JEE Main/Advanced, BITSAT, GATE (EC/EE) · GRE (Global).',
+          skills: ['Circuit design & PCB layout (KiCad/Altium)', 'C/C++ & microcontrollers (ESP32/STM32)', 'Digital design, Verilog/SystemVerilog (VLSI)', 'Signal processing & power systems', 'Lab debugging (oscilloscopes, multimeters)'],
+          roadmap: [
+            'Master core circuits, digital logic, and signals alongside C programming.',
+            'Build hardware projects (smart sensors, power regulators, FPGA demos) rather than only theory.',
+            'Pick a high-demand track: Semiconductor/VLSI, Embedded/IoT, or Power/Renewables.',
+            'Aim for internships with semiconductor, automotive electronics, or energy firms.'
+          ],
+          salary: 'India: ₹4.5–12 LPA entry · ₹18–45+ LPA VLSI/chip design | Global: $75k–$110k entry · $130k–$200k+ VLSI/hardware',
+          pros: ['Massive semiconductor & clean-energy growth globally', 'VLSI pays at par with top software companies', 'Rare blend of hardware + software'],
+          cons: ['Tough theoretical coursework (electromagnetics, signals)', 'Labs require patience and debugging discipline', 'Top VLSI roles often prefer M.Tech/strong projects'],
+          related: ['mechanical', 'software', 'cybersecurity']
+        },
+        {
+          id: 'civil',
+          name: 'Civil Engineering & Urban Planning',
+          aliases: ['civil', 'civil engineer', 'structural', 'construction', 'urban planning', 'infrastructure'],
+          summary: 'Plan, design, and deliver roads, bridges, metro systems, water infrastructure, skyscrapers, and resilient smart cities.',
+          traits: ['building', 'fieldwork', 'impact', 'stability', 'math'],
+          subjects: ['physics', 'math', 'geography'],
+          education: 'B.Tech / B.E. in Civil Engineering; M.Tech/M.Plan for Structural, Geotechnical, or Urban Planning.',
+          exams: 'JEE, State CETs, GATE (CE), ESE (Engineering Services).',
+          skills: ['AutoCAD, Revit & BIM workflows', 'Structural analysis (STAAD.Pro / ETABS)', 'Project management, costing & surveying', 'GIS & sustainable urban design', 'Site safety & contract execution'],
+          roadmap: [
+            'Focus on structural mechanics, surveying, and materials in early semesters.',
+            'Learn AutoCAD/Revit/BIM—modern firms heavily value digital construction skills.',
+            'Complete site internships to understand real-world execution and vendor management.',
+            'Choose private infra/consulting, public sector (ESE/PSUs/State PWD), or urban planning.'
+          ],
+          salary: 'India: ₹3.5–7.5 LPA entry · ₹12–28+ LPA project/structural lead | Global: $65k–$90k entry · $105k–$155k+ senior',
+          pros: ['Visible, lasting legacy in public infrastructure', 'Strong PSU & government career opportunities', 'Stable demand across growing cities'],
+          cons: ['Early-career site work can involve tough outdoor schedules', 'Slower starting salary in private contracting', 'Heavy regulatory compliance'],
+          related: ['architecture', 'mechanical', 'environment']
+        },
+        {
+          id: 'architecture',
+          name: 'Architecture & Interior Design',
+          aliases: ['architecture', 'architect', 'interior design', 'barch', 'spatial design', 'landscape design'],
+          summary: 'Combine art, engineering, and human experience to design homes, campuses, cultural spaces, sustainable buildings, and interiors.',
+          traits: ['creative', 'building', 'autonomy', 'fieldwork', 'impact'],
+          subjects: ['art', 'math', 'physics', 'history'],
+          education: 'B.Arch (5 years) or B.Des Interior Design (4 years), optionally M.Arch/Urban Design.',
+          exams: 'NATA, JEE Main Paper 2, UCEED (India) · Portfolio-based admissions abroad.',
+          skills: ['Hand sketching & spatial visualization', 'AutoCAD, Rhino, SketchUp & Revit (BIM)', '3D rendering (Lumion, V-Ray, Blender)', 'Building codes, acoustics & sustainable materials', 'Client pitching & site coordination'],
+          roadmap: [
+            'Build a drawing/sketching and spatial model portfolio early in high school.',
+            'Prepare for NATA / JEE Paper 2 and apply to accredited B.Arch colleges.',
+            'Use studio projects and summer internships to master BIM + sustainable design.',
+            'Work at a boutique or global firm to gain license/experience before starting your own studio.'
+          ],
+          salary: 'India: ₹3–7 LPA entry · ₹12–35+ LPA senior/independent studio | Global: $55k–$80k entry · $95k–$150k+ licensed architect',
+          pros: ['Expressive, tangible, artistic + technical profession', 'Strong opportunity to launch your own practice', 'Deep impact on how people live daily'],
+          cons: ['Long 5-year degree with intense studio deadlines', 'Modest starting pay at small firms', 'Client revisions require resilience'],
+          related: ['uiux', 'civil', 'environment']
+        },
+        {
+          id: 'law',
+          name: 'Law & Legal Practice',
+          aliases: ['law', 'lawyer', 'advocate', 'legal', 'clat', 'llb', 'corporate law', 'judge', 'judiciary', 'attorney'],
+          summary: 'Advocate for justice, advise companies on contracts and mergers, protect intellectual property, shape policy, or serve on the judiciary.',
+          traits: ['communication', 'analyzing', 'leading', 'impact', 'memory', 'money'],
+          subjects: ['english', 'history', 'political science', 'economics'],
+          education: 'Integrated 5-year BA/BBA/B.Com LLB (after 12th) or 3-year LLB (after graduation); optional LLM.',
+          exams: 'CLAT, AILET, SLAT, LSAT India/Global, MH CET Law, Judiciary exams.',
+          skills: ['Sharp legal reading, research & writing', 'Logical argumentation & persuasive speaking', 'Contract drafting & commercial awareness', 'Negotiation & client confidentiality', 'Attention to tiny procedural details'],
+          roadmap: [
+            'Sharpen reading comprehension, critical reasoning, and current affairs (works from any 12th stream!).',
+            'Target top law schools (NLUs, Symbiosis, GLC, etc.) through CLAT/AILET or 3-year LLB routes.',
+            'Join moot courts, debates, and intern across litigation, corporate law firms, and NGOs.',
+            'Pick a lane: Corporate Law (high starting pay), Litigation, Judiciary, IP/Tech Law, or Public Policy.'
+          ],
+          salary: 'India: ₹4–8 LPA litigation entry · ₹12–18+ LPA Tier-1 corporate firm | Global: $70k–$125k mid-firm · $190k–$250k+ big law',
+          pros: ['Intellectual prestige and strong earning potential in corporate law', 'Open to students from every stream', 'Directly shapes rights, policy, and business'],
+          cons: ['Corporate law involves long, unpredictable hours', 'Litigation takes years of mentorship to pay well', 'Heavy reading & documentation'],
+          related: ['civil-services', 'finance', 'journalism']
+        },
+        {
+          id: 'finance',
+          name: 'Finance, Accounting & Investment',
+          aliases: ['finance', 'accounting', 'ca', 'chartered accountant', 'cfa', 'investment banking', 'fintech', 'stock market', 'economics', 'commerce', 'banking', 'mba finance', 'audit'],
+          summary: 'Manage money, investments, risk, taxes, and corporate strategy—from Chartered Accountancy and wealth management to investment banking and FinTech.',
+          traits: ['analyzing', 'math', 'money', 'stability', 'growth'],
+          subjects: ['math', 'economics', 'business', 'accountancy'],
+          education: 'B.Com/BBA/BA Economics + CA / CFA / CS / CMA / FRM / MBA Finance depending on specialization.',
+          exams: 'CA Foundation/Inter/Final, CFA Levels I–III, CAT, GMAT, CUET, RBI Grade B.',
+          skills: ['Financial accounting & statement analysis', 'Advanced Excel & financial modeling (DCF, valuation)', 'Economics, tax law & market intuition', 'Data tools (SQL/Python/Power BI are big bonuses)', 'Clear executive communication'],
+          roadmap: [
+            'Build strong command of accounting, economics, and math (Commerce with Maths is ideal, though Science/Arts can switch too).',
+            'Choose a flagship credential: CA (audit/tax/CFO), CFA (investments/equity), or MBA (banking/consulting).',
+            'Practice building 3-statement financial models and track real earnings reports.',
+            'Intern in audit, equity research, corporate finance, or FinTech startups.'
+          ],
+          salary: 'India: ₹7–15 LPA CA/analyst entry · ₹22–60+ LPA IB/PE/CFO track | Global: $75k–$120k entry · $150k–$300k+ IB/buy-side',
+          pros: ['Clear credentials with strong global mobility (CFA/FRM/CPA)', 'High compensation ceiling', 'Essential across every sector of the economy'],
+          cons: ['Professional exams demand discipline and high pass-bar focus', 'Peak seasons (audit/deal closings) bring long hours', 'Detail errors carry high stakes'],
+          related: ['product-mgmt', 'data-ai', 'law']
+        },
+        {
+          id: 'marketing',
+          name: 'Business & Digital Marketing',
+          aliases: ['marketing', 'digital marketing', 'branding', 'advertising', 'seo', 'social media', 'growth marketing', 'sales', 'business', 'mba', 'pr'],
+          summary: 'Understand customer psychology and grow brands using storytelling, content strategy, SEO, paid ads, brand partnerships, and analytics.',
+          traits: ['creative', 'communication', 'analyzing', 'leading', 'remote', 'autonomy'],
+          subjects: ['english', 'business', 'economics', 'psychology', 'art'],
+          education: 'BBA, BMS, BA Mass Comm/Economics/Psychology, or any degree + real campaign portfolio/MBA.',
+          exams: 'CUET, IPMAT, NPAT, CAT, XAT, GMAT (for top BBA/MBA).',
+          skills: ['Copywriting & brand storytelling', 'SEO, content & social media strategy', 'Analytics (GA4, Meta/Google Ads, A/B testing)', 'Customer research & positioning', 'Design basics (Canva/Figma) & AI workflow tools'],
+          roadmap: [
+            'Start a real mini-project: grow a blog, newsletter, Instagram page, or local business account.',
+            'Learn free fundamentals (Google Digital Garage, HubSpot Academy, GA4 certification).',
+            'Combine creativity with data—marketers who can measure ROI stand out immediately.',
+            'Intern at an agency, D2C brand, or SaaS startup to build a campaign results portfolio.'
+          ],
+          salary: 'India: ₹3.5–9 LPA entry · ₹14–40+ LPA brand/growth lead | Global: $50k–$80k entry · $100k–$180k+ manager/director',
+          pros: ['Fun mix of creativity, psychology, and data', 'Low barrier to test ideas and freelance', 'Huge remote and startup opportunities'],
+          cons: ['Algorithm and platform shifts require constant adaptation', 'Pressure to hit measurable revenue/growth targets', 'Noisy entry-level market without proof of results'],
+          related: ['journalism', 'uiux', 'entrepreneurship']
+        },
+        {
+          id: 'civil-services',
+          name: 'Civil Services & Public Policy',
+          aliases: ['upsc', 'ias', 'ips', 'ifs', 'civil services', 'government job', 'public policy', 'diplomacy', 'ssc', 'state psc', 'administration'],
+          summary: 'Lead governance, public administration, law enforcement, diplomacy, and social policy—creating large-scale impact for millions of citizens.',
+          traits: ['impact', 'leading', 'memory', 'communication', 'stability'],
+          subjects: ['history', 'political science', 'geography', 'economics', 'english'],
+          education: 'Any recognized bachelor’s degree (BA, B.Sc, B.Tech, B.Com, MBBS, LLB) — optional Master’s in Public Policy (MPP).',
+          exams: 'UPSC CSE (IAS/IPS/IFS), State PSCs, SSC CGL, RBI Grade B, Foreign Service exams.',
+          skills: ['Analytical essay & structured answer writing', 'Deep current affairs & policy comprehension', 'Ethics, calm decision-making & integrity', 'Public leadership & stakeholder coordination', 'Consistent long-horizon discipline'],
+          roadmap: [
+            'Finish a strong graduation degree that also serves as a meaningful backup/skill base.',
+            'Build a daily newspaper + NCERT foundation across Polity, Economy, History, and Geography.',
+            'Practice previous-year questions (PYQs), answer writing, and timed mock tests.',
+            'Keep a smart parallel track (MPP, Policy Think Tanks, Consulting, or State/RBI exams) for peace of mind.'
+          ],
+          salary: 'India: ₹9–12 LPA base + housing/perks/security (Pay Matrix grows significantly with rank & influence) | Global Policy: $60k–$140k+',
+          pros: ['Unparalleled scale of public service and social impact', 'High job security, respect, and diverse postings', 'Open to every academic background'],
+          cons: ['Extremely low selection rate (UPSC < 0.2%)', 'Can take multiple years of intense preparation', 'Frequent transfers and bureaucratic complexity'],
+          related: ['law', 'teaching', 'environment']
+        },
+        {
+          id: 'journalism',
+          name: 'Journalism, Media & Content',
+          aliases: ['journalism', 'media', 'content creator', 'writer', 'writing', 'mass comm', 'mass communication', 'filmmaking', 'video editing', 'podcast', 'author', 'copywriting'],
+          summary: 'Research, write, shoot, edit, and tell compelling stories across newsrooms, podcasts, cinema, digital publications, and creator media.',
+          traits: ['creative', 'communication', 'impact', 'autonomy', 'fieldwork'],
+          subjects: ['english', 'history', 'political science', 'art'],
+          education: 'BA Journalism & Mass Communication (BJMC), English, Film Studies, or self-built published portfolio.',
+          exams: 'CUET, IIMC, XIC, Symbiosis SET, Jamia Mass Comm.',
+          skills: ['Crisp writing, interviewing & fact-checking', 'Visual storytelling, video/audio editing (Premiere/DaVinci)', 'Audience understanding & headline craft', 'Research speed & media ethics', 'Distribution across newsletters, web & social platforms'],
+          roadmap: [
+            'Publish consistently right now—Substack newsletter, college paper, YouTube, or medium essays.',
+            'Learn one secondary craft (video editing, data journalism, or podcast production).',
+            'Intern at digital newsrooms, production houses, or brand content studios.',
+            'Build a niche beat (tech, climate, finance, culture) where your voice becomes trusted.'
+          ],
+          salary: 'India: ₹3–7 LPA entry · ₹10–30+ LPA senior/independent creator (wide variance) | Global: $48k–$75k entry · $90k–$160k+ senior/media lead',
+          pros: ['High creative freedom and voice', 'Meet fascinating people and cover real-world events', 'Can monetize independently online'],
+          cons: ['Tight newsroom deadlines and irregular hours', 'Traditional print pay starts low', 'Algorithm/audience volatility for solo creators'],
+          related: ['marketing', 'uiux', 'law']
+        },
+        {
+          id: 'teaching',
+          name: 'Teaching, Academia & EdTech',
+          aliases: ['teacher', 'teaching', 'professor', 'academia', 'education', 'phd', 'researcher', 'edtech', 'lecturer', 'counseling'],
+          summary: 'Educate, mentor, and inspire the next generation across schools, universities, research labs, online learning platforms, and curriculum design.',
+          traits: ['helping', 'impact', 'communication', 'research', 'stability', 'memory'],
+          subjects: ['english', 'math', 'science', 'history', 'psychology'],
+          education: 'Bachelor’s + B.Ed (for school teaching) · Master’s + NET/SET/PhD (for university professorship & research).',
+          exams: 'CTET, State TET, UGC NET / CSIR NET, GATE/JRF, PhD entrances.',
+          skills: ['Breaking complex concepts into clear stories', 'Curriculum & assessment design', 'Patience, empathy & classroom facilitation', 'Digital learning tools & visual presentations', 'Academic research & publishing (for higher ed)'],
+          roadmap: [
+            'Identify the subject and age group you love explaining (K–12, test prep, university, or adult upskilling).',
+            'Practice by tutoring juniors, creating short explainer videos, or TA-ing in college.',
+            'Earn the required credential (B.Ed for schools, Master’s + NET/PhD for universities).',
+            'Explore modern EdTech roles (Instructional Design, Curriculum Lead) for high growth too.'
+          ],
+          salary: 'India: ₹3–8 LPA school/edtech · ₹10–25+ LPA university professor/creator | Global: $48k–$75k K–12 · $85k–$150k+ tenured faculty',
+          pros: ['Profound lifelong satisfaction watching students grow', 'Healthy work-life rhythm and vacations in many schools', 'Intellectual depth in higher ed'],
+          cons: ['Can involve heavy grading and administrative prep', 'Early pay in private schools can be modest', 'Requires long patience for PhD/tenure track'],
+          related: ['psychology', 'biotech', 'civil-services']
+        },
+        {
+          id: 'aviation',
+          name: 'Aviation & Aerospace',
+          aliases: ['aviation', 'pilot', 'aerospace', 'aeronautical', 'airline', 'space', 'isro', 'nasa', 'cabin crew', 'atc'],
+          summary: 'Fly commercial aircraft, guide air traffic, or design planes, drones, satellites, and rockets at airlines and space organizations.',
+          traits: ['fieldwork', 'building', 'logic', 'math', 'money'],
+          subjects: ['physics', 'math', 'geography'],
+          education: 'Commercial Pilot License (CPL via flying school after 12th PCM) OR B.Tech Aerospace/Mechanical (for ISRO/NASA/Airbus/Boeing engineering).',
+          exams: 'DGCA exams & Class I/II Medicals (Pilot), JEE/GATE (Aerospace), IIST/ISRO recruitment, AFCAT/NDA (Air Force).',
+          skills: ['Calm situational judgment & split-second decision making', 'Strong physics, navigation & meteorology', 'Communication discipline (radio protocols)', 'Aerodynamics, CAD & propulsion (engineering path)', 'High physical & mental fitness standards'],
+          roadmap: [
+            'Take PCM in 11th–12th (mandatory for CPL and aerospace engineering).',
+            'Decide between Flying (CPL / Air Force), Aerospace Engineering (spacecraft/drones), or ATC/Operations.',
+            'Complete required DGCA medical checks early before committing major pilot training fees.',
+            'Build flight hours/type rating (pilot) or aero club & propulsion projects (engineering).'
+          ],
+          salary: 'India: ₹12–25 LPA junior First Officer · ₹40–90+ LPA Captain (Aerospace eng: ₹6–18+ LPA) | Global: $70k–$120k entry · $180k–$350k+ Captain',
+          pros: ['Thrilling, iconic career with travel and high pay for captains', 'Booming space-tech and drone sectors', 'Strong pride and purpose'],
+          cons: ['High upfront training cost for commercial pilot path', 'Strict medical fitness requirements', 'Irregular schedules and jet lag for crew'],
+          related: ['mechanical', 'electrical', 'civil']
+        },
+        {
+          id: 'hospitality',
+          name: 'Hospitality, Culinary & Tourism',
+          aliases: ['hospitality', 'hotel management', 'chef', 'culinary', 'baking', 'tourism', 'travel', 'event management', 'luxury'],
+          summary: 'Craft unforgettable guest experiences across boutique hotels, Michelin-style kitchens, airlines, destination events, and luxury travel brands.',
+          traits: ['creative', 'helping', 'fieldwork', 'communication', 'leading'],
+          subjects: ['english', 'business', 'art', 'geography'],
+          education: 'B.Sc / Diploma in Hotel Management, Culinary Arts degree, or Tourism & Event Management (open to all streams).',
+          exams: 'NCHMCT JEE, IHM admissions, private culinary institute auditions.',
+          skills: ['Warm, composed service & cultural fluency', 'Culinary technique, plating & kitchen operations (chef)', 'Budgeting, event logistics & vendor management', 'Team leadership under busy peak hours', 'Foreign language skills are a huge differentiator'],
+          roadmap: [
+            'Start hands-on early (pop-ups, café work, catering, or college fest event leadership).',
+            'Choose an accredited hospitality or culinary institute with strong global internship pipelines.',
+            'Build international exposure—cruise lines, luxury resorts, and overseas kitchens accelerate growth.',
+            'Advance into General Manager, Executive Chef, Brand Director, or open your own concept.'
+          ],
+          salary: 'India: ₹3–7 LPA entry · ₹12–35+ LPA GM/Executive Chef/luxury | Global: $42k–$65k entry · $90k–$160k+ director/chef',
+          pros: ['Dynamic, social, never stuck behind a desk all day', 'Global travel and international mobility', 'High entrepreneurship potential (cafés, events, stays)'],
+          cons: ['Weekend, evening, and holiday shifts are common', 'Physically demanding early kitchen/front-desk years', 'Modest starting salaries locally'],
+          related: ['marketing', 'entrepreneurship', 'aviation']
+        },
+        {
+          id: 'entrepreneurship',
+          name: 'Entrepreneurship & Startups',
+          aliases: ['entrepreneur', 'entrepreneurship', 'startup', 'founder', 'business owner', 'freelance', 'freelancing', 'self employed'],
+          summary: 'Spot real problems, build products or services from scratch, rally customers and teams, and grow your own sustainable company.',
+          traits: ['leading', 'creative', 'autonomy', 'money', 'growth', 'building'],
+          subjects: ['business', 'economics', 'cs', 'english', 'psychology'],
+          education: 'No specific degree required! Any field works—pair practical skills (sales, coding, design, finance) with real experiments.',
+          exams: 'No mandatory exam; incubators, YC, college E-Cells, and startup accelerators help accelerate.',
+          skills: ['Problem discovery & talking to customers', 'Building fast MVPs (no-code, code, or service)', 'Sales, storytelling & pricing', 'Cashflow & unit economics literacy', 'Emotional resilience & fast iteration'],
+          roadmap: [
+            'Start tiny now: solve one annoying problem for 5 real people and try charging for it.',
+            'Acquire at least one "maker" skill (code/design/craft) and one "seller" skill (copy/sales/marketing).',
+            'Work 1–2 years at a fast-moving startup if you want paid experience and network before going solo.',
+            'Validate demand before spending big capital—focus on solving pain, not perfecting a pitch deck.'
+          ],
+          salary: 'Highly variable: ₹0 early while building → unlimited upside if product-market fit clicks.',
+          pros: ['Complete creative ownership and uncapped upside', 'Steepest personal learning curve of any career', 'Build a life around problems you truly care about'],
+          cons: ['High uncertainty and financial risk early on', 'No guaranteed paycheck or fixed hours', 'Wears every hat simultaneously'],
+          related: ['product-mgmt', 'marketing', 'software']
+        },
+        {
+          id: 'environment',
+          name: 'Environmental Science & Sustainability',
+          aliases: ['environment', 'environmental science', 'sustainability', 'climate', 'renewable energy', 'esg', 'ecology', 'wildlife', 'green'],
+          summary: 'Tackle climate change, clean energy, wildlife conservation, water systems, and corporate ESG sustainability strategy.',
+          traits: ['impact', 'research', 'fieldwork', 'analyzing', 'science'],
+          subjects: ['biology', 'geography', 'chemistry', 'economics'],
+          education: 'B.Sc Environmental Science / Forestry / Earth Science, B.Tech Environmental/Energy Eng, or Master’s in Sustainability/ESG.',
+          exams: 'CUET, GATE (ES), Forest Service (IFoS/SFS), international sustainability fellowships.',
+          skills: ['Ecology, climate science & carbon accounting', 'GIS & environmental data analysis', 'ESG reporting frameworks & policy literacy', 'Environmental impact assessment (EIA)', 'Renewable energy & circular economy basics'],
+          roadmap: [
+            'Combine passion for nature with a hard skill: data/GIS, engineering, law, or corporate finance (ESG).',
+            'Volunteer or intern with conservation NGOs, clean-energy firms, or sustainability consultancies.',
+            'Follow climate policy, carbon markets, and renewable tech transitions.',
+            'Target roles in ESG Consulting, Climate Tech, IFoS, Urban Resilience, or Conservation Research.'
+          ],
+          salary: 'India: ₹4–8 LPA entry · ₹12–30+ LPA ESG/climate tech | Global: $55k–$85k entry · $100k–$160k+ ESG/sustainability lead',
+          pros: ['Deeply urgent, purpose-driven mission', 'Corporate ESG & clean energy roles are expanding fast', 'Mixes fieldwork, science, and policy'],
+          cons: ['Pure NGO/conservation pay can start modest', 'Policy progress can feel slow', 'Often benefits from a Master’s for senior roles'],
+          related: ['biotech', 'civil', 'civil-services']
+        }
+      ];
+
+      const EXAM_GUIDES = {
+        jee: {
+          title: 'JEE (Main & Advanced)',
+          body: 'National engineering entrance exams in India for IITs, NITs, IIITs, and top technical institutes.\n- **Eligibility:** 12th with PCM (Physics, Chemistry, Math).\n- **Prep strategy:** Master NCERT first (especially Chemistry), solve timed mock tests weekly, maintain an error notebook, and prioritize high-weightage chapters over chasing rare tricks.\n- **Parallel backups:** BITSAT, VITEEE, State CETs, CUET, and IISER (IAT).'
+        },
+        neet: {
+          title: 'NEET (UG & PG)',
+          body: 'Single national medical entrance exam in India for MBBS, BDS, BAMS, BHMS, and many nursing/allied seats.\n- **Eligibility:** 12th with PCB.\n- **Prep strategy:** Treat NCERT Biology line-by-line as gold, build Physics conceptual speed through daily numericals, and analyze mock test accuracy closely.\n- **Smart backups:** Biotechnology, Bioinformatics, Psychology, Pharmacy (B.Pharm), Physiotherapy (BPT), and IISER.'
+        },
+        clat: {
+          title: 'CLAT & AILET',
+          body: 'National entrance exams for India’s National Law Universities (5-year integrated BA/BBA/B.Com LLB).\n- **Eligibility:** Any 12th stream (Science, Commerce, or Arts!).\n- **Focus areas:** Reading comprehension, Legal Reasoning, Current Affairs, Logical Reasoning, and basic Quantitative Techniques.\n- **Tip:** Daily editorial reading + timed passage drills matter much more than memorizing law sections upfront.'
+        },
+        cat: {
+          title: 'CAT / GMAT / XAT',
+          body: 'Gateway exams for top MBA/PGDM programs in India (IIMs, XLRI, FMS, SPJIMR) and globally (GMAT).\n- **Focus areas:** Verbal Ability & RC, Data Interpretation & Logical Reasoning, Quantitative Aptitude.\n- **Tip:** Focus on accuracy + smart question selection rather than attempting everything. Work experience (1–3 yrs) also strengthens profiles significantly.'
+        },
+        gate: {
+          title: 'GATE',
+          body: 'Postgraduate exam for M.Tech/MS at IITs/IISc, PhD fellowships, and lucrative PSU jobs.\n- **Papers:** CS, DA (Data Science & AI), EC, EE, ME, CE, BT, and more.\n- **Tip:** Build deep command of core undergraduate subjects and solve the last 15 years of previous papers.'
+        },
+        upsc: {
+          title: 'UPSC Civil Services (CSE)',
+          body: 'Three-stage exam (Prelims → Mains → Personality Test/Interview) for IAS, IPS, IFS, IRS, and allied services.\n- **Eligibility:** Any bachelor’s degree (21+ yrs).\n- **Tip:** Limit resources (NCERTs + 1 standard book per subject + 1 daily newspaper), practice answer writing early, and always keep a solid Plan B degree/skill.'
+        },
+        cuet: {
+          title: 'CUET (UG & PG)',
+          body: 'Common University Entrance Test for central universities (DU, BHU, JNU, Jamia, etc.) across Arts, Commerce, Science, Psychology, Economics, and Media.\n- **Tip:** Strictly NCERT-aligned for domain subjects; practice speed and accuracy on MCQs.'
+        },
+        ca: {
+          title: 'CA / CFA / CS',
+          body: '- **CA (India):** 3 levels (Foundation → Inter → Final) + Articleship; gold standard for Audit, Taxation, and CFO tracks.\n- **CFA (Global):** 3 levels focused on equity research, portfolio management, and global investing.\n- **CS / CMA:** Strong tracks for corporate governance, law compliance, and cost management.'
+        },
+        sat: {
+          title: 'SAT / GRE / GMAT / IELTS / TOEFL',
+          body: 'Key international admissions exams:\n- **SAT / ACT:** Undergraduate admissions (US/global).\n- **GRE:** Graduate Master’s & PhD programs (CS, AI, Engineering, Economics).\n- **GMAT:** Global MBA & Business Master’s.\n- **IELTS / TOEFL / Duolingo:** English proficiency for studying abroad.'
+        }
+      };
+
+      /* ---------------- App State ---------------- */
+      let settings = { ...DEFAULT_SETTINGS, ...safeStorage.get(STORAGE_SETTINGS, {}) };
+      let chats = safeStorage.get(STORAGE_CHATS, []);
+      if (!Array.isArray(chats)) chats = [];
+      let activeChatId = safeStorage.get(STORAGE_ACTIVE, null);
+      if (!activeChatId || !chats.some(c => c.id === activeChatId)) {
+        activeChatId = chats.length ? chats[0].id : null;
+      }
+
+      let isGenerating = false;
+      let activeAbort = null;
+      let streamTimer = null;
+      let draftMode = settings.mode;
+
+      /* ---------------- DOM Refs ---------------- */
+      const $ = id => document.getElementById(id);
+      const sidebar = $('sidebar');
+      const drawerBackdrop = $('drawerBackdrop');
+      const chatList = $('chatList');
+      const searchChatsInput = $('searchChatsInput');
+      const chatScroll = $('chatScroll');
+      const welcomeView = $('welcomeView');
+      const messagesList = $('messagesList');
+      const composerForm = $('composerForm');
+      const chatInput = $('chatInput');
+      const sendBtn = $('sendBtn');
+      const sendIcon = $('sendIcon');
+      const stopIcon = $('stopIcon');
+      const scrollBottomBtn = $('scrollBottomBtn');
+      const modeDot = $('modeDot');
+      const modeLabel = $('modeLabel');
+      const composerModeHint = $('composerModeHint');
+      const settingsModal = $('settingsModal');
+      const modeBuiltinBtn = $('modeBuiltinBtn');
+      const modeLiveBtn = $('modeLiveBtn');
+      const builtinInfo = $('builtinInfo');
+      const liveConfigSection = $('liveConfigSection');
+      const providerSelect = $('providerSelect');
+      const customUrlField = $('customUrlField');
+      const customBaseUrlInput = $('customBaseUrlInput');
+      const apiKeyInput = $('apiKeyInput');
+      const toggleKeyBtn = $('toggleKeyBtn');
+      const providerKeyHint = $('providerKeyHint');
+      const modelInput = $('modelInput');
+      const modelSuggestions = $('modelSuggestions');
+      const tempInput = $('tempInput');
+      const tempVal = $('tempVal');
+      const systemPromptInput = $('systemPromptInput');
+      const testStatus = $('testStatus');
+      const testConnBtn = $('testConnBtn');
+      const clearKeyBtn = $('clearKeyBtn');
+      const toastEl = $('toast');
+
+      /* ---------------- Utilities ---------------- */
+      function uid() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function formatRelTime(ts) {
+        const diff = Date.now() - ts;
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return 'Just now';
+        if (mins < 60) return mins + 'm ago';
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + 'h ago';
+        const days = Math.floor(hrs / 24);
+        if (days === 1) return 'Yesterday';
+        if (days < 7) return days + 'd ago';
+        return new Date(ts).toLocaleDateString();
+      }
+
+      function isNearBottom() {
+        return chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 110;
+      }
+
+      function scrollToBottom(force = false) {
+        if (force || isNearBottom()) {
+          chatScroll.scrollTop = chatScroll.scrollHeight;
+        }
+      }
+
+      function saveChats() {
+        safeStorage.set(STORAGE_CHATS, chats);
+        safeStorage.set(STORAGE_ACTIVE, activeChatId);
+      }
+
+      function getActiveChat() {
+        return chats.find(c => c.id === activeChatId) || null;
+      }
+
+      function ensureActiveChat(initialTitle = 'New Career Chat') {
+        let chat = getActiveChat();
+        if (!chat) {
+          chat = {
+            id: uid(),
+            title: initialTitle,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            messages: [],
+            context: { lastCareerId: null, quiz: null }
+          };
+          chats.unshift(chat);
+          activeChatId = chat.id;
+          saveChats();
+        }
+        return chat;
+      }
+
+      function isLiveConfigured() {
+        if (settings.mode !== 'live') return false;
+        if (settings.provider === 'custom') return Boolean(settings.customBaseUrl.trim());
+        return Boolean(settings.apiKey.trim());
+      }
+
+      function updateModeUI() {
+        const live = isLiveConfigured();
+        const prov = PROVIDER_META[settings.provider] || PROVIDER_META.gemini;
+        modeDot.classList.toggle('live', live);
+        modeLabel.textContent = live ? `Live AI · ${prov.label}` : 'Built-in AI';
+        composerModeHint.textContent = live
+          ? `Mode: Live AI (${prov.label} · ${settings.model || prov.defaultModel})`
+          : 'Mode: Built-in Career Counselor';
+      }
+
+      /* ---------------- Safe Markdown Renderer ---------------- */
+      function formatInline(raw) {
+        let s = escapeHtml(raw);
+        // Inline code
+        s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        // Bold + Italic
+        s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+        // Bold
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        // Italic
+        s = s.replace(/(^|[^\*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
+        // Safe links
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        return s;
+      }
+
+      function renderMarkdown(mdText) {
+        const src = String(mdText || '').replace(/\r\n/g, '\n');
+        const codeBlocks = [];
+        const withPlaceholders = src.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push(`<pre><button type="button" class="code-copy-btn">Copy</button><code data-lang="${escapeHtml(lang)}">${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+          return `\u0000CODE_${idx}\u0000`;
+        });
+
+        const lines = withPlaceholders.split('\n');
+        const out = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+
+          // Placeholder code block
+          const codeMatch = line.trim().match(/^\u0000CODE_(\d+)\u0000$/);
+          if (codeMatch) {
+            out.push(codeBlocks[Number(codeMatch[1])]);
+            i++;
+            continue;
+          }
+
+          if (!line.trim()) {
+            i++;
+            continue;
+          }
+
+          // Horizontal rule
+          if (/^---+$/.test(line.trim())) {
+            out.push('<hr>');
+            i++;
+            continue;
+          }
+
+          // Headings
+          const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+          if (headingMatch) {
+            const lvl = Math.min(4, Math.max(2, headingMatch[1].length));
+            out.push(`<h${lvl}>${formatInline(headingMatch[2])}</h${lvl}>`);
+            i++;
+            continue;
+          }
+
+          // Table
+          if (line.includes('|') && i + 1 < lines.length && /^[\s|:-]+$/.test(lines[i + 1]) && lines[i + 1].includes('-')) {
+            const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+            const headers = parseRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+              rows.push(parseRow(lines[i]));
+              i++;
+            }
+            let table = '<div class="table-wrap"><table><thead><tr>';
+            headers.forEach(h => { table += `<th>${formatInline(h)}</th>`; });
+            table += '</tr></thead><tbody>';
+            rows.forEach(r => {
+              table += '<tr>';
+              headers.forEach((_, idx) => { table += `<td>${formatInline(r[idx] || '')}</td>`; });
+              table += '</tr>';
+            });
+            table += '</tbody></table></div>';
+            out.push(table);
+            continue;
+          }
+
+          // Blockquote
+          if (/^>\s?/.test(line)) {
+            const q = [];
+            while (i < lines.length && /^>\s?/.test(lines[i])) {
+              q.push(lines[i].replace(/^>\s?/, ''));
+              i++;
+            }
+            out.push(`<blockquote>${q.map(formatInline).join('<br>')}</blockquote>`);
+            continue;
+          }
+
+          // Unordered list
+          if (/^[-*•]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^[-*•]\s+/.test(lines[i])) {
+              items.push(`<li>${formatInline(lines[i].replace(/^[-*•]\s+/, ''))}</li>`);
+              i++;
+            }
+            out.push(`<ul>${items.join('')}</ul>`);
+            continue;
+          }
+
+          // Ordered list
+          if (/^\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
+              items.push(`<li>${formatInline(lines[i].replace(/^\d+\.\s+/, ''))}</li>`);
+              i++;
+            }
+            out.push(`<ol>${items.join('')}</ol>`);
+            continue;
+          }
+
+          // Paragraph
+          const pLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() &&
+            !/^\u0000CODE_\d+\u0000$/.test(lines[i].trim()) &&
+            !/^(#{1,4})\s+/.test(lines[i]) &&
+            !/^[-*•]\s+/.test(lines[i]) &&
+            !/^\d+\.\s+/.test(lines[i]) &&
+            !/^>\s?/.test(lines[i]) &&
+            !/^---+$/.test(lines[i].trim()) &&
+            !(lines[i].includes('|') && i + 1 < lines.length && /^[\s|:-]+$/.test(lines[i + 1]) && lines[i + 1].includes('-'))
+          ) {
+            pLines.push(formatInline(lines[i]));
+            i++;
+          }
+          out.push(`<p>${pLines.join('<br>')}</p>`);
+        }
+
+        return out.join('');
+      }
+
+      /* ---------------- Built-in Career Counselor Engine ---------------- */
+      const QUIZ_STEPS = [
+        {
+          key: 'subjects',
+          question: '**Question 1 of 5 — What subjects or topics do you genuinely enjoy?**\nPick one below or type your own mix (e.g., "Math and Art" or "Biology and English").',
+          chips: ['Math & Tech/Coding', 'Biology & Health', 'Business, Money & Economics', 'Art, Design & Writing', 'History, Law & Society', 'Physics & Machines']
+        },
+        {
+          key: 'workStyle',
+          question: '**Question 2 of 5 — What kind of daily work excites you most?**',
+          chips: ['Building apps or machines', 'Analyzing data & solving puzzles', 'Helping & guiding people', 'Creating visuals or stories', 'Leading teams & decisions', 'Fieldwork & hands-on action']
+        },
+        {
+          key: 'stage',
+          question: '**Question 3 of 5 — Where are you right now in your journey?**',
+          chips: ['School (Class 9–10)', 'High School (Class 11–12)', 'Undergraduate student', 'Graduate / Career switcher']
+        },
+        {
+          key: 'priority',
+          question: '**Question 4 of 5 — What matters most to you in your career?**',
+          chips: ['High earning potential', 'Meaningful social impact', 'Creativity & autonomy', 'Stability & work-life balance', 'Fast growth & innovation']
+        },
+        {
+          key: 'strength',
+          question: '**Question 5 of 5 — Which personal strength sounds most like you?**',
+          chips: ['Logical & analytical thinker', 'Great communicator & speaker', 'Empathetic & good listener', 'Visual, imaginative & original', 'Organized & disciplined planner']
+        }
+      ];
+
+      function findCareerById(id) {
+        return CAREERS.find(c => c.id === id) || null;
+      }
+
+      function matchCareersInText(text) {
+        const lower = text.toLowerCase();
+        const found = [];
+        for (const c of CAREERS) {
+          let bestScore = 0;
+          if (lower.includes(c.name.toLowerCase())) bestScore = 100 + c.name.length;
+          for (const a of c.aliases) {
+            const re = new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+            if (re.test(lower)) {
+              bestScore = Math.max(bestScore, 50 + a.length);
+            }
+          }
+          if (bestScore > 0) found.push({ career: c, score: bestScore });
+        }
+        found.sort((a, b) => b.score - a.score);
+        // Deduplicate
+        const unique = [];
+        for (const item of found) {
+          if (!unique.some(u => u.id === item.career.id)) unique.push(item.career);
+        }
+        return unique;
+      }
+
+      function formatCareerOverview(c, focus = 'all') {
+        if (focus === 'roadmap') {
+          return {
+            text:
+              `### Step-by-Step Roadmap: ${c.name}\n` +
+              `${c.summary}\n\n` +
+              `**1. Education & Exams**\n- **Path:** ${c.education}\n- **Key exams:** ${c.exams}\n\n` +
+              `**2. Phase-by-Phase Action Plan**\n` +
+              c.roadmap.map((s, idx) => `${idx + 1}. ${s}`).join('\n') + '\n\n' +
+              `**3. Core Skills to Build**\n` +
+              c.skills.map(s => `- ${s}`).join('\n') + '\n\n' +
+              `> Typical pay range — ${c.salary}`,
+            chips: [`Pros & cons of ${c.name}`, `Salary in ${c.name}`, `Compare ${c.name} vs ${findCareerById(c.related[0])?.name || 'Software Engineering'}`, 'Take Career Quiz']
+          };
+        }
+
+        if (focus === 'salary') {
+          return {
+            text:
+              `### Typical Salary Overview: ${c.name}\n` +
+              `${c.salary}\n\n` +
+              `> Note: Real compensation varies widely by college/portfolio strength, city, company tier (startup vs global firm), and specialization.\n\n` +
+              `**What boosts your pay fastest in ${c.name}:**\n` +
+              c.skills.slice(0, 3).map(s => `- Deep mastery of **${s}**`).join('\n') +
+              `\n- Strong internships, real projects, and clear proof of outcomes.`,
+            chips: [`Roadmap for ${c.name}`, `Skills for ${c.name}`, `Compare ${c.name} vs ${findCareerById(c.related[0])?.name || 'Data Science & AI/ML'}`]
+          };
+        }
+
+        if (focus === 'exams') {
+          return {
+            text:
+              `### Education & Entrance Exams: ${c.name}\n` +
+              `- **Degree / Pathway:** ${c.education}\n` +
+              `- **Key Exams:** ${c.exams}\n\n` +
+              `**Tip:** Focus on building practical skills alongside exam prep so you stand out from day one in college.`,
+            chips: [`Roadmap for ${c.name}`, `Skills for ${c.name}`, `Pros & cons of ${c.name}`]
+          };
+        }
+
+        if (focus === 'skills') {
+          return {
+            text:
+              `### Core Skills for ${c.name}\n` +
+              c.skills.map((s, i) => `${i + 1}. **${s}**`).join('\n') + '\n\n' +
+              `**How to start this week:** Pick just **skill #1**, spend 45 minutes a day for 14 days building a tiny practical sample, and track your progress on GoalGrid!`,
+            chips: [`Roadmap for ${c.name}`, `Salary in ${c.name}`, `Resume & interview tips`]
+          };
+        }
+
+        if (focus === 'proscons') {
+          return {
+            text:
+              `### Honest Look: ${c.name}\n\n` +
+              `**What people love (Pros)**\n` + c.pros.map(p => `- ${p}`).join('\n') + '\n\n' +
+              `**Watch out for (Challenges)**\n` + c.cons.map(p => `- ${p}`).join('\n') + '\n\n' +
+              `**Related paths to explore:** ${c.related.map(id => findCareerById(id)?.name).filter(Boolean).join(', ')}.`,
+            chips: [`Roadmap for ${c.name}`, `Compare ${c.name} vs ${findCareerById(c.related[0])?.name || 'Software Engineering'}`, 'Take Career Quiz']
+          };
+        }
+
+        return {
+          text:
+            `### ${c.name}\n${c.summary}\n\n` +
+            `- **Education:** ${c.education}\n` +
+            `- **Entrance Exams:** ${c.exams}\n` +
+            `- **Typical Pay:** ${c.salary}\n\n` +
+            `**Key Skills**\n` + c.skills.slice(0, 4).map(s => `- ${s}`).join('\n') + '\n\n' +
+            `**Starter Roadmap**\n` + c.roadmap.slice(0, 3).map((s, idx) => `${idx + 1}. ${s}`).join('\n') + '\n\n' +
+            `**Pros:** ${c.pros[0]} · ${c.pros[1]}.\n` +
+            `**Challenge:** ${c.cons[0]}.\n\n` +
+            `Would you like a **detailed roadmap**, **pros & cons**, or a **comparison** with ${findCareerById(c.related[0])?.name || 'another career'}?`,
+          chips: [
+            `Roadmap for ${c.name}`,
+            `Compare ${c.name} vs ${findCareerById(c.related[0])?.name || 'Data Science & AI/ML'}`,
+            `Pros & cons of ${c.name}`,
+            `Salary in ${c.name}`
+          ]
+        };
+      }
+
+      function compareTwoCareers(a, b) {
+        return {
+          text:
+            `### ${a.name} vs ${b.name}\n\n` +
+            `| Aspect | ${a.name} | ${b.name} |\n` +
+            `| --- | --- | --- |\n` +
+            `| **Core Focus** | ${a.summary.split('.')[0]} | ${b.summary.split('.')[0]} |\n` +
+            `| **Education** | ${a.education.split(';')[0]} | ${b.education.split(';')[0]} |\n` +
+            `| **Key Exams** | ${a.exams.split('·')[0].trim()} | ${b.exams.split('·')[0].trim()} |\n` +
+            `| **Top Skills** | ${a.skills.slice(0, 2).join('; ')} | ${b.skills.slice(0, 2).join('; ')} |\n` +
+            `| **Typical Pay** | ${a.salary} | ${b.salary} |\n` +
+            `| **Main Pro** | ${a.pros[0]} | ${b.pros[0]} |\n` +
+            `| **Main Challenge** | ${a.cons[0]} | ${b.cons[0]} |\n\n` +
+            `**How to decide:**\n` +
+            `- Pick **${a.name}** if you feel more energized by *${a.traits.slice(0, 3).join(', ')}*.\n` +
+            `- Pick **${b.name}** if you lean toward *${b.traits.slice(0, 3).join(', ')}*.\n\n` +
+            `Tell me your favorite subjects or current class/degree, and I'll help you pick between these two!`,
+          chips: [`Roadmap for ${a.name}`, `Roadmap for ${b.name}`, 'Take Career Quiz']
+        };
+      }
+
+      function scoreQuiz(answers) {
+        const allText = Object.values(answers).join(' ').toLowerCase();
+        const tagBoost = (kwList, tags, weight) => kwList.some(k => allText.includes(k)) ? { tags, weight } : null;
+
+        const signals = [
+          tagBoost(['math', 'coding', 'tech', 'computer', 'software', 'app'], ['tech', 'logic', 'math', 'building'], 3),
+          tagBoost(['bio', 'health', 'medic', 'doctor', 'body', 'nature'], ['science', 'helping', 'impact'], 3),
+          tagBoost(['business', 'money', 'econ', 'finance', 'earning', 'pay'], ['money', 'analyzing', 'growth'], 3),
+          tagBoost(['art', 'design', 'writ', 'story', 'visual', 'creat', 'imagin'], ['creative', 'autonomy'], 3),
+          tagBoost(['history', 'law', 'society', 'politic', 'justice'], ['impact', 'communication', 'memory'], 3),
+          tagBoost(['physic', 'machine', 'build', 'robot', 'hand'], ['building', 'logic', 'fieldwork'], 3),
+          tagBoost(['analyz', 'puzzle', 'data', 'logic'], ['analyzing', 'logic'], 3),
+          tagBoost(['help', 'guid', 'empath', 'listen', 'people'], ['helping', 'communication'], 3),
+          tagBoost(['lead', 'team', 'speak', 'decision'], ['leading', 'communication'], 3),
+          tagBoost(['field', 'outdoor', 'action'], ['fieldwork'], 3),
+          tagBoost(['stabil', 'balance', 'organiz', 'plan'], ['stability'], 2),
+          tagBoost(['impact', 'social', 'meaning'], ['impact'], 3),
+          tagBoost(['growth', 'innov'], ['growth', 'tech'], 2)
+        ].filter(Boolean);
+
+        const subjectWords = [
+          { kw: ['math'], sub: 'math' },
+          { kw: ['tech', 'coding', 'cs', 'computer'], sub: 'cs' },
+          { kw: ['bio', 'health'], sub: 'biology' },
+          { kw: ['business', 'money', 'econ'], sub: 'economics' },
+          { kw: ['art', 'design', 'writ'], sub: 'art' },
+          { kw: ['history', 'law', 'society'], sub: 'history' },
+          { kw: ['physic', 'machine'], sub: 'physics' }
+        ];
+
+        const scored = CAREERS.map(c => {
+          let score = 10;
+          for (const sig of signals) {
+            const hits = sig.tags.filter(t => c.traits.includes(t)).length;
+            score += hits * sig.weight;
+          }
+          for (const sw of subjectWords) {
+            if (sw.kw.some(k => (answers.subjects || '').toLowerCase().includes(k)) && c.subjects.includes(sw.sub)) {
+              score += 6;
+            }
+          }
+          return { career: c, score };
+        }).sort((a, b) => b.score - a.score);
+
+        const topMax = scored[0].score || 1;
+        return scored.slice(0, 4).map((item, idx) => ({
+          career: item.career,
+          pct: Math.min(97, Math.max(72, Math.round((item.score / topMax) * 95) - idx * 3))
+        }));
+      }
+
+      function runBuiltinCounselor(userText, chat) {
+        const ctx = chat.context || (chat.context = { lastCareerId: null, quiz: null });
+        const raw = userText.trim();
+        const lower = raw.toLowerCase();
+
+        // Allow cancelling quiz cleanly
+        if (ctx.quiz && /\b(cancel|stop quiz|exit quiz|never mind|skip)\b/.test(lower)) {
+          ctx.quiz = null;
+          return {
+            text: "No problem — I've paused the quiz! Ask me about any career, compare two paths, or say **take quiz** whenever you'd like to try again.",
+            chips: ['Compare Software Engineering vs Data Science', 'Stream guidance after 10th/12th', 'Resume & interview prep']
+          };
+        }
+
+        // Active quiz flow
+        if (ctx.quiz && typeof ctx.quiz.step === 'number') {
+          const curStep = QUIZ_STEPS[ctx.quiz.step];
+          ctx.quiz.answers[curStep.key] = raw;
+          ctx.quiz.step += 1;
+          if (ctx.quiz.step < QUIZ_STEPS.length) {
+            const next = QUIZ_STEPS[ctx.quiz.step];
+            return {
+              text: next.question,
+              chips: next.chips
+            };
+          } else {
+            const results = scoreQuiz(ctx.quiz.answers);
+            const stage = ctx.quiz.answers.stage || 'your current stage';
+            ctx.quiz = null;
+            ctx.lastCareerId = results[0].career.id;
+
+            let md = `### Your Personalized Career Matches\n`;
+            md += `Based on your interests, work style, priority, and strengths (at **${stage}**), here are your top 4 fits:\n\n`;
+            results.forEach((r, idx) => {
+              md += `**${idx + 1}. ${r.career.name}** — *${r.pct}% match*\n`;
+              md += `${r.career.summary}\n`;
+              md += `- *Education:* ${r.career.education.split(';')[0]}\n`;
+              md += `- *Typical Pay:* ${r.career.salary.split('|')[0].trim()}\n\n`;
+            });
+            md += `**Your next move this week:** Pick the **1–2 options** that spark curiosity and spend 1 hour watching a *"day in the life"* video or reading their roadmap.\n\n`;
+            md += `Which of these would you like to explore in detail first?`;
+
+            return {
+              text: md,
+              chips: [
+                ...results.slice(0, 3).map(r => `Roadmap for ${r.career.name}`),
+                `Compare ${results[0].career.name} vs ${results[1].career.name}`
+              ]
+            };
+          }
+        }
+
+        // Trigger quiz
+        if (/\b(quiz|test|assessment|find my career|which career|what career|don't know what to do|confused about career|help me choose|not sure what career|right career)\b/.test(lower)) {
+          ctx.quiz = { step: 0, answers: {} };
+          return {
+            text:
+              `Let's find careers that genuinely fit *you* — I'll ask 5 quick questions and give you your top tailored matches.\n\n` +
+              QUIZ_STEPS[0].question,
+            chips: QUIZ_STEPS[0].chips
+          };
+        }
+
+        // Greetings
+        if (/^(hi|hello|hey|hii|hola|namaste|good morning|good afternoon|good evening)[\s!.,?]*$/.test(lower)) {
+          return {
+            text:
+              `Hey! Welcome to **GoalGrid Career AI**.\n\n` +
+              `I can help you:\n` +
+              `- **Discover your best-fit career** with a 5-step quiz\n` +
+              `- **Compare two careers** side by side\n` +
+              `- **Build a study roadmap** for any field\n` +
+              `- **Decode entrance exams & streams** (Science, Commerce, Arts)\n` +
+              `- **Polish your resume & interview answers**\n\n` +
+              `What's on your mind today?`,
+            chips: ['Find my career (quiz)', 'Compare Software Engineering vs Data Science', 'Exams after 12th', 'Stream guidance']
+          };
+        }
+
+        // Career comparison
+        const matched = matchCareersInText(raw);
+        if (/\b(vs\.?|versus|compare|difference between|better between)\b/.test(lower) && matched.length >= 2) {
+          ctx.lastCareerId = matched[0].id;
+          return compareTwoCareers(matched[0], matched[1]);
+        }
+        if (/\b(vs\.?|versus|compare)\b/.test(lower) && matched.length === 1 && ctx.lastCareerId && ctx.lastCareerId !== matched[0].id) {
+          const prev = findCareerById(ctx.lastCareerId);
+          if (prev) return compareTwoCareers(prev, matched[0]);
+        }
+
+        // Stress / Family pressure / Confusion empathy
+        if (/\b(stress|anxious|scared|overwhelmed|parents|family pressure|forced|lost|burnt out|burnout|depressed|worried|confused)\b/.test(lower) && matched.length === 0) {
+          return {
+            text:
+              `Take a breath — feeling unsure or pressured about your career is completely normal, and it does **not** mean you're behind.\n\n` +
+              `Three practical steps that actually lower the stress:\n` +
+              `1. **Separate "next step" from "forever":** Most successful people pivot 2–3 times. You only need a strong next 2–3 years, not a 40-year lock-in.\n` +
+              `2. **Try tiny, low-risk tests:** Watch a real day-in-the-life, take a free 2-hour intro lesson, or talk to 1 person in the field before deciding.\n` +
+              `3. **Navigate family expectations with facts:** Parents usually worry about stability and income. Bringing a clear roadmap + realistic pay data helps turn arguments into teamwork.\n\n` +
+              `If you want, tell me what *you* enjoy versus what's expected of you — or we can do the quick 5-step career quiz together.`,
+            chips: ['Find my career (quiz)', 'High-paying careers with stability', 'Stream guidance after 10th/12th']
+          };
+        }
+
+        // Resume & Interview Prep
+        if (/\b(resume|cv|interview|ats|linkedin|cover letter|portfolio|star method|hr questions|tell me about yourself)\b/.test(lower)) {
+          return {
+            text:
+              `### Resume & Interview Prep Guide\n\n` +
+              `**1. Strong Resume Structure (1 page for students/freshers)**\n` +
+              `- **Header:** Name, Email, Phone, LinkedIn, GitHub/Portfolio link.\n` +
+              `- **Education:** Degree, College, Year, GPA (if strong), relevant coursework.\n` +
+              `- **Projects / Internships (most important!):** Use the formula:\n` +
+              `  > **Action Verb + What You Built/Did + Tool Used + Measurable Result**\n` +
+              `  > *Example:* "Built a study planner web app using React & Firebase that helped 120+ classmates track exam prep."\n` +
+              `- **Skills:** Cleanly grouped (Languages, Tools, Core Concepts).\n\n` +
+              `**2. Winning Interview Frameworks**\n` +
+              `- **Tell me about yourself (60–90 sec):** Present (what you study/do) → Past (1–2 key projects/achievements) → Future (why this role excites you).\n` +
+              `- **Behavioral questions (STAR):** **S**ituation → **T**ask → **A**ction (*what you did*) → **R**esult.\n` +
+              `- **Smart questions to ask them:** *"What does success look like in the first 90 days?"* or *"What's the biggest challenge the team is solving right now?"*\n\n` +
+              `Want to practice a mock interview question? Tell me your target role!`,
+            chips: ['Roadmap for Software Engineering', 'Roadmap for Product Management', 'Find my career (quiz)']
+          };
+        }
+
+        // Stream guidance (after 10th / 12th)
+        if (/\b(stream|after 10th|after 12th|pcm|pcb|commerce|humanities|arts stream)\b/.test(lower) && matched.length === 0) {
+          return {
+            text:
+              `### Stream Guidance: After 10th & After 12th\n\n` +
+              `| Stream | Classic Paths | Surprising High-Growth Paths |\n` +
+              `| --- | --- | --- |\n` +
+              `| **Science (PCM)** | Engineering, Architecture, Aviation | Quant Finance, Product Mgmt, UI/UX, Data Science/AI |\n` +
+              `| **Science (PCB)** | Medicine (MBBS), Dentistry, Pharmacy | Bioinformatics, Biotechnology, Psychology, Nutrition, ESG |\n` +
+              `| **Commerce** | CA, CFA, Banking, Corporate Finance | FinTech Analytics, Marketing, Law, Entrepreneurship |\n` +
+              `| **Arts / Humanities** | Law, Civil Services (UPSC), Journalism | UX Research, Public Policy, Behavioral Economics, Brand Strategy |\n\n` +
+              `**Golden rule:** Keep **Maths** if you can tolerate it—it keeps the widest set of college doors open (Economics, Finance, Data Science, Design, Management, Tech).\n\n` +
+              `Which stream are you in (or considering) right now?`,
+            chips: ['Find my career (quiz)', 'Exams & degrees after 12th', 'Compare Law vs Finance']
+          };
+        }
+
+        // Entrance exams overview / specific exams
+        for (const [key, guide] of Object.entries(EXAM_GUIDES)) {
+          if (new RegExp(`\\b${key}\\b`, 'i').test(lower)) {
+            return {
+              text: `### ${guide.title}\n${guide.body}`,
+              chips: ['Stream guidance', 'Find my career (quiz)', 'Exams & degrees after 12th']
+            };
+          }
+        }
+        if (/\b(exam|exams|entrance|degree|degrees|after 12|college)\b/.test(lower) && matched.length === 0) {
+          return {
+            text:
+              `### Major Entrance Exams & Pathways\n\n` +
+              `| Goal | Key Exams (India) | Global Equivalents |\n` +
+              `| --- | --- | --- |\n` +
+              `| **Engineering & Tech** | JEE Main/Adv, BITSAT, State CETs, GATE | SAT, GRE |\n` +
+              `| **Medicine & Life Sci** | NEET UG/PG, IAT (IISER), GAT-B | MCAT, UCAT |\n` +
+              `| **Law** | CLAT, AILET, SLAT, MH CET Law | LSAT |\n` +
+              `| **Design & Architecture** | UCEED, CEED, NID, NIFT, NATA | Portfolio + SAT |\n` +
+              `| **Finance & Mgmt** | CA, CS, CMA, IPMAT, CAT, XAT | CFA, GMAT |\n` +
+              `| **Arts, Sci & Psych** | CUET UG/PG | SAT, GRE |\n` +
+              `| **Civil Services** | UPSC CSE, State PSCs, RBI Grade B | MPP / Foreign Service |\n\n` +
+              `Ask me about any specific exam (like **JEE**, **NEET**, **CLAT**, **CAT**, **GATE**, **UPSC**, or **CUET**) for prep strategy!`,
+            chips: ['Tell me about JEE', 'Tell me about NEET', 'Tell me about CLAT', 'Tell me about CAT']
+          };
+        }
+
+        // High-paying / stable / remote list queries
+        if (/\b(high paying|highest paying|best paying|salary|earn|rich|good salary)\b/.test(lower) && matched.length === 0 && !ctx.lastCareerId) {
+          return {
+            text:
+              `### Top High-Earning Career Paths\n` +
+              `Here are strong-earning fields across different strengths (not just coding!):\n\n` +
+              `1. **Tech & AI:** Software Engineering, Data Science & AI/ML, Cybersecurity, VLSI/Chip Design\n` +
+              `2. **Business & Money:** Investment Banking, Chartered Accountancy (CA), CFA/Equity Research, Product Management\n` +
+              `3. **Law & Medicine:** Corporate Law, Specialist Medicine/Surgery\n` +
+              `4. **Aviation & Leadership:** Commercial Pilot, Entrepreneurship / Startups\n\n` +
+              `The highest pay always comes from stacking **a rare skill + high responsibility + clear proof of impact**.`,
+            chips: ['Compare Software Engineering vs Data Science', 'Tell me about Finance & CA', 'Tell me about Corporate Law', 'Find my career (quiz)']
+          };
+        }
+
+        if (/\b(remote|work from home|wfh)\b/.test(lower) && matched.length === 0) {
+          return {
+            text:
+              `### Best Careers for Remote & Flexible Work\n` +
+              `- **Software Engineering & DevOps**\n` +
+              `- **Data Science, Analytics & AI**\n` +
+              `- **UI/UX & Product Design**\n` +
+              `- **Digital Marketing, SEO & Content Strategy**\n` +
+              `- **Cybersecurity & Cloud Architecture**\n` +
+              `- **Product Management**\n` +
+              `- **Online Teaching, EdTech & Writing**\n\n` +
+              `Want a roadmap for any of these?`,
+            chips: ['Roadmap for UI/UX Design', 'Roadmap for Software Engineering', 'Roadmap for Digital Marketing']
+          };
+        }
+
+        // Specific career match OR contextual follow-up
+        const wantRoadmap = /\b(roadmap|how to become|step by step|steps|plan|start learning|begin|become a|become an|path)\b/.test(lower);
+        const wantSalary = /\b(salary|pay|package|ctc|earn|income|lpa|money)\b/.test(lower);
+        const wantExams = /\b(exam|entrance|degree|qualification|study|college|course)\b/.test(lower);
+        const wantSkills = /\b(skill|skills|learn|tools|tech stack|what should i learn)\b/.test(lower);
+        const wantProsCons = /\b(pros|cons|advantage|disadvantage|hard|difficult|worth it|good or bad|future|scope)\b/.test(lower);
+
+        const targetCareer = matched[0] || (
+          (wantRoadmap || wantSalary || wantExams || wantSkills || wantProsCons) && ctx.lastCareerId
+            ? findCareerById(ctx.lastCareerId)
+            : null
+        );
+
+        if (targetCareer) {
+          ctx.lastCareerId = targetCareer.id;
+          let focus = 'all';
+          if (wantRoadmap) focus = 'roadmap';
+          else if (wantSalary) focus = 'salary';
+          else if (wantExams) focus = 'exams';
+          else if (wantSkills) focus = 'skills';
+          else if (wantProsCons) focus = 'proscons';
+          return formatCareerOverview(targetCareer, focus);
+        }
+
+        // List all careers if asked
+        if (/\b(all careers|list|options|explore careers|what careers)\b/.test(lower)) {
+          return {
+            text:
+              `### Careers I Can Guide You Through\n` +
+              CAREERS.map(c => `- **${c.name}**`).join('\n') +
+              `\n\nAsk about any one of these, compare any two (e.g., *"Compare Law vs Finance"*), or say **take quiz** for personalized recommendations!`,
+            chips: ['Find my career (quiz)', 'Compare UI/UX vs Software Engineering', 'Stream guidance']
+          };
+        }
+
+        // Thoughtful fallback with helpful options + Live AI tip
+        return {
+          text:
+            `I want to give you genuinely useful advice on **"${raw.slice(0, 90)}${raw.length > 90 ? '…' : ''}"**!\n\n` +
+            `In **Built-in Counselor Mode**, I can instantly help you with:\n` +
+            `- Deep guides & roadmaps for **22 career paths** (Tech, Medicine, Law, Finance, Design, Aviation, UPSC, Psychology, etc.)\n` +
+            `- An **interactive 5-step Career Discovery Quiz**\n` +
+            `- **Side-by-side career comparisons** (*"Compare X vs Y"*)\n` +
+            `- **Entrance exams, stream guidance, and resume/interview prep**\n\n` +
+            `> *Tip:* For completely open-ended conversations on any custom question, click **Built-in AI** in the top bar and add a free **Google Gemini** or **Groq** API key (stored only in your browser).`,
+          chips: ['Find my career (quiz)', 'List all careers', 'Exams & degrees after 12th', 'Resume & interview prep']
+        };
+      }
+
+      /* ---------------- Live AI Providers (True SSE Streaming) ---------------- */
+      async function callLiveAIStream(messages, onChunk, signal) {
+        const provider = settings.provider;
+        const provMeta = PROVIDER_META[provider] || PROVIDER_META.gemini;
+        const model = (settings.model || provMeta.defaultModel).trim();
+        const apiKey = settings.apiKey.trim();
+        const temperature = Number(settings.temperature) || 0.7;
+        const systemPrompt = (settings.systemPrompt || DEFAULT_SYSTEM_PROMPT).trim();
+
+        const cleanHistory = messages
+          .filter(m => !m.error && (m.role === 'user' || m.role === 'assistant'))
+          .slice(-20)
+          .map(m => ({ role: m.role, content: m.content }));
+
+        if (provider === 'gemini') {
+          if (!apiKey) throw new Error('Please add your Google Gemini API key in AI Settings.');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+          const contents = cleanHistory.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }));
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { temperature }
+            })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => '');
+            throw new Error(parseApiError(res.status, errTxt, 'Gemini'));
+          }
+          return await readSSEStream(res, data => {
+            const parts = data?.candidates?.[0]?.content?.parts;
+            if (!Array.isArray(parts)) return '';
+            return parts.map(p => p.text || '').join('');
+          }, onChunk);
+        }
+
+        // OpenAI / Groq / Custom OpenAI-compatible
+        let endpoint = '';
+        if (provider === 'openai') endpoint = 'https://api.openai.com/v1/chat/completions';
+        else if (provider === 'groq') endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+        else {
+          const base = settings.customBaseUrl.trim().replace(/\/+$/, '');
+          if (!base) throw new Error('Please enter a Base URL for your custom provider.');
+          endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+        }
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          signal,
+          body: JSON.stringify({
+            model,
+            temperature,
+            stream: true,
+            messages: [{ role: 'system', content: systemPrompt }, ...cleanHistory]
+          })
+        });
+
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          throw new Error(parseApiError(res.status, errTxt, provMeta.label));
+        }
+
+        return await readSSEStream(res, data => {
+          return data?.choices?.[0]?.delta?.content || data?.choices?.[0]?.message?.content || '';
+        }, onChunk);
+      }
+
+      function parseApiError(status, bodyText, label) {
+        let msg = '';
+        try {
+          const json = JSON.parse(bodyText);
+          msg = json?.error?.message || json?.message || '';
+        } catch {
+          msg = bodyText.slice(0, 180);
+        }
+        if (status === 401 || status === 403) return `${label} rejected the API key (${status}). Double-check your key in Settings.`;
+        if (status === 429) return `${label} rate limit reached (429). Wait a moment or switch models.`;
+        return `${label} API error (${status})${msg ? ': ' + msg : ''}`;
+      }
+
+      async function readSSEStream(res, extractDelta, onChunk) {
+        if (!res.body) throw new Error('Streaming response body unavailable.');
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullText = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try {
+              const json = JSON.parse(payload);
+              const delta = extractDelta(json);
+              if (delta) {
+                fullText += delta;
+                onChunk(fullText);
+              }
+            } catch {
+              /* ignore malformed keep-alive chunk */
+            }
+          }
+        }
+        return fullText;
+      }
+
+      /* ---------------- Rendering ---------------- */
+      function renderSidebar() {
+        const q = searchChatsInput.value.trim().toLowerCase();
+        const filtered = chats.filter(c => {
+          if (!q) return true;
+          return c.title.toLowerCase().includes(q) || c.messages.some(m => m.content.toLowerCase().includes(q));
+        });
+
+        chatList.innerHTML = '';
+        if (!filtered.length) {
+          chatList.innerHTML = `<div class="chat-list-empty">${chats.length ? 'No matching chats.' : 'Your conversations will appear here.'}</div>`;
+          return;
+        }
+
+        for (const c of filtered) {
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
+          item.tabIndex = 0;
+          item.setAttribute('role', 'button');
+          item.innerHTML = `
+            <div class="chat-item-body">
+              <div class="chat-item-title">${escapeHtml(c.title)}</div>
+              <div class="chat-item-meta">${formatRelTime(c.updatedAt)} · ${c.messages.length} msg${c.messages.length === 1 ? '' : 's'}</div>
+            </div>
+            <button type="button" class="chat-del-btn" title="Delete chat" aria-label="Delete chat">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          `;
+
+          item.addEventListener('click', e => {
+            if (e.target.closest('.chat-del-btn')) return;
+            stopGeneration();
+            activeChatId = c.id;
+            saveChats();
+            renderAll();
+            closeMobileDrawer();
+          });
+
+          item.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              item.click();
+            }
+          });
+
+          item.querySelector('.chat-del-btn').addEventListener('click', e => {
+            e.stopPropagation();
+            if (c.id === activeChatId) stopGeneration();
+            chats = chats.filter(x => x.id !== c.id);
+            if (activeChatId === c.id) activeChatId = chats[0]?.id || null;
+            saveChats();
+            renderAll();
+            showToast('Conversation deleted');
+          });
+
+          chatList.appendChild(item);
+        }
+      }
+
+      function createAvatar() {
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        av.setAttribute('aria-hidden', 'true');
+        av.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+        return av;
+      }
+
+      function buildMessageElement(msg, index, chat) {
+        const row = document.createElement('div');
+        row.className = `msg-row ${msg.role}`;
+        row.dataset.msgId = msg.id;
+
+        if (msg.role === 'assistant') {
+          row.appendChild(createAvatar());
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-wrap';
+
+        if (msg.role === 'assistant' && msg.sourceLabel) {
+          const badge = document.createElement('div');
+          badge.className = 'msg-badge';
+          badge.textContent = msg.sourceLabel;
+          wrap.appendChild(badge);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble' + (msg.role === 'assistant' ? ' md' : '') + (msg.error ? ' error-bubble' : '');
+        if (msg.role === 'assistant') {
+          bubble.innerHTML = msg.loading
+            ? `<div class="typing-dots" aria-label="Thinking"><span></span><span></span><span></span></div>`
+            : renderMarkdown(msg.content);
+        } else {
+          bubble.textContent = msg.content;
+        }
+        wrap.appendChild(bubble);
+
+        if (!msg.loading) {
+          const actions = document.createElement('div');
+          actions.className = 'msg-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'action-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', () => {
+            navigator.clipboard?.writeText(msg.content).then(() => showToast('Copied to clipboard')).catch(() => showToast('Copy failed'));
+          });
+          actions.appendChild(copyBtn);
+
+          if (msg.role === 'user') {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'action-btn';
+            editBtn.textContent = 'Edit & resend';
+            editBtn.addEventListener('click', () => {
+              if (isGenerating) stopGeneration();
+              chatInput.value = msg.content;
+              autoResizeInput();
+              updateSendButton();
+              chatInput.focus();
+            });
+            actions.appendChild(editBtn);
+          }
+
+          if (msg.role === 'assistant' && index === chat.messages.length - 1) {
+            const regenBtn = document.createElement('button');
+            regenBtn.type = 'button';
+            regenBtn.className = 'action-btn';
+            regenBtn.textContent = 'Regenerate';
+            regenBtn.addEventListener('click', () => regenerateLast(chat));
+            actions.appendChild(regenBtn);
+          }
+
+          if (msg.error && msg.failedPrompt) {
+            const fallbackBtn = document.createElement('button');
+            fallbackBtn.type = 'button';
+            fallbackBtn.className = 'action-btn primary-outline';
+            fallbackBtn.textContent = 'Answer with Built-in AI';
+            fallbackBtn.addEventListener('click', () => {
+              if (isGenerating) return;
+              // Replace error bubble with built-in response
+              chat.messages.pop();
+              saveChats();
+              generateAssistantReply(chat, msg.failedPrompt, true);
+            });
+            actions.appendChild(fallbackBtn);
+          }
+
+          wrap.appendChild(actions);
+        }
+
+        // Context chips only on latest assistant message
+        if (msg.role === 'assistant' && Array.isArray(msg.chips) && msg.chips.length && index === chat.messages.length - 1 && !msg.loading) {
+          const chipRow = document.createElement('div');
+          chipRow.className = 'chip-row';
+          msg.chips.forEach(label => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'suggestion-chip';
+            chip.textContent = label;
+            chip.addEventListener('click', () => sendMessage(label));
+            chipRow.appendChild(chip);
+          });
+          wrap.appendChild(chipRow);
+        }
+
+        row.appendChild(wrap);
+        return row;
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        messagesList.innerHTML = '';
+        if (!chat || !chat.messages.length) {
+          welcomeView.classList.remove('hidden');
+          return;
+        }
+        welcomeView.classList.add('hidden');
+        chat.messages.forEach((m, idx) => {
+          messagesList.appendChild(buildMessageElement(m, idx, chat));
+        });
+      }
+
+      function renderAll() {
+        updateModeUI();
+        renderSidebar();
+        renderMessages();
+        scrollToBottom(true);
+      }
+
+      /* ---------------- Code Copy Delegation ---------------- */
+      messagesList.addEventListener('click', e => {
+        const btn = e.target.closest('.code-copy-btn');
+        if (!btn) return;
+        const code = btn.nextElementSibling?.textContent || '';
+        navigator.clipboard?.writeText(code).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        });
+      });
+
+      /* ---------------- Send / Stream / Stop ---------------- */
+      function setGenerating(state) {
+        isGenerating = state;
+        sendIcon.classList.toggle('hidden', state);
+        stopIcon.classList.toggle('hidden', !state);
+        sendBtn.classList.toggle('stop', state);
+        sendBtn.title = state ? 'Stop generating' : 'Send message';
+        sendBtn.setAttribute('aria-label', state ? 'Stop generating' : 'Send message');
+        updateSendButton();
+      }
+
+      function stopGeneration() {
+        if (activeAbort) {
+          activeAbort.abort();
+          activeAbort = null;
+        }
+        if (streamTimer) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+        }
+        const chat = getActiveChat();
+        if (chat && chat.messages.length) {
+          const last = chat.messages[chat.messages.length - 1];
+          if (last.loading) {
+            last.loading = false;
+            if (!last.content) last.content = '_Generation stopped._';
+            saveChats();
+          }
+        }
+        setGenerating(false);
+        renderMessages();
+      }
+
+      async function generateAssistantReply(chat, userText, forceBuiltin = false) {
+        const useLive = !forceBuiltin && isLiveConfigured();
+        const prov = PROVIDER_META[settings.provider] || PROVIDER_META.gemini;
+        const botMsg = {
+          id: uid(),
+          role: 'assistant',
+          content: '',
+          loading: true,
+          sourceLabel: useLive ? `Live AI · ${prov.label}` : 'Built-in Career Counselor',
+          chips: [],
+          createdAt: Date.now()
+        };
+
+        chat.messages.push(botMsg);
+        chat.updatedAt = Date.now();
+        saveChats();
+        renderSidebar();
+        renderMessages();
+        scrollToBottom(true);
+        setGenerating(true);
+
+        const updateLiveBubble = text => {
+          botMsg.content = text;
+          const row = messagesList.querySelector(`[data-msg-id="${botMsg.id}"]`);
+          const bubble = row?.querySelector('.bubble');
+          if (bubble) bubble.innerHTML = renderMarkdown(text);
+          scrollToBottom(false);
+        };
+
+        if (useLive) {
+          activeAbort = new AbortController();
+          try {
+            const historyWithoutLoading = chat.messages.slice(0, -1);
+            const full = await callLiveAIStream(historyWithoutLoading, text => {
+              if (botMsg.loading) botMsg.loading = false;
+              updateLiveBubble(text);
+            }, activeAbort.signal);
+            botMsg.loading = false;
+            botMsg.content = full || '_No text was returned by the model._';
+          } catch (err) {
+            botMsg.loading = false;
+            if (err.name === 'AbortError') {
+              if (!botMsg.content) botMsg.content = '_Generation stopped._';
+            } else {
+              botMsg.error = true;
+              botMsg.failedPrompt = userText;
+              botMsg.content = `**Could not reach ${prov.label}**\n\n${err.message || 'Network or CORS error.'}\n\nCheck your API key, model name, or switch back to Built-in AI below.`;
+            }
+          } finally {
+            activeAbort = null;
+            chat.updatedAt = Date.now();
+            saveChats();
+            setGenerating(false);
+            renderSidebar();
+            renderMessages();
+            scrollToBottom(false);
+          }
+          return;
+        }
+
+        // Built-in counselor with smooth progressive reveal
+        const result = runBuiltinCounselor(userText, chat);
+        const fullText = result.text;
+        const words = fullText.match(/\S+\s*/g) || [fullText];
+        let pos = 0;
+
+        await new Promise(resolve => setTimeout(resolve, 260));
+        if (!isGenerating) return;
+
+        botMsg.loading = false;
+        streamTimer = setInterval(() => {
+          const chunk = Math.max(2, Math.ceil(words.length / 26));
+          pos = Math.min(words.length, pos + chunk);
+          updateLiveBubble(words.slice(0, pos).join(''));
+          if (pos >= words.length) {
+            clearInterval(streamTimer);
+            streamTimer = null;
+            botMsg.content = fullText;
+            botMsg.chips = result.chips || [];
+            chat.updatedAt = Date.now();
+            saveChats();
+            setGenerating(false);
+            renderSidebar();
+            renderMessages();
+            scrollToBottom(false);
+          }
+        }, 28);
+      }
+
+      function sendMessage(rawText) {
+        const text = String(rawText ?? chatInput.value).trim();
+        if (!text) return;
+        if (isGenerating) stopGeneration();
+
+        const chat = ensureActiveChat(text.length > 42 ? text.slice(0, 42).trim() + '…' : text);
+        if (chat.messages.length === 0) {
+          chat.title = text.length > 42 ? text.slice(0, 42).trim() + '…' : text;
+        }
+
+        chat.messages.push({
+          id: uid(),
+          role: 'user',
+          content: text,
+          createdAt: Date.now()
+        });
+        chat.updatedAt = Date.now();
+        chatInput.value = '';
+        autoResizeInput();
+        updateSendButton();
+        saveChats();
+        renderSidebar();
+        renderMessages();
+        scrollToBottom(true);
+
+        generateAssistantReply(chat, text);
+      }
+
+      function regenerateLast(chat) {
+        if (isGenerating || !chat.messages.length) return;
+        while (chat.messages.length && chat.messages[chat.messages.length - 1].role === 'assistant') {
+          chat.messages.pop();
+        }
+        const lastUser = [...chat.messages].reverse().find(m => m.role === 'user');
+        if (!lastUser) {
+          saveChats();
+          renderMessages();
+          return;
+        }
+        saveChats();
+        generateAssistantReply(chat, lastUser.content);
+      }
+
+      function startNewChat() {
+        stopGeneration();
+        activeChatId = null;
+        safeStorage.set(STORAGE_ACTIVE, null);
+        renderAll();
+        closeMobileDrawer();
+        chatInput.focus();
+      }
+
+      function exportActiveChat() {
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) {
+          showToast('Start a conversation first');
+          return;
+        }
+        const md = [
+          `# ${chat.title}`,
+          `_Exported from GoalGrid Career Guidance AI on ${new Date().toLocaleString()}_`,
+          '',
+          ...chat.messages.map(m => `## ${m.role === 'user' ? 'You' : (m.sourceLabel || 'Career AI')}\n\n${m.content}\n`)
+        ].join('\n');
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `goalgrid-career-chat-${new Date().toISOString().slice(0, 10)}.md`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Chat exported as Markdown');
+      }
+
+      /* ---------------- Settings Modal Logic ---------------- */
+      function populateProviderFields(providerKey, keepModel = false) {
+        const meta = PROVIDER_META[providerKey] || PROVIDER_META.gemini;
+        providerKeyHint.textContent = meta.hint;
+        customUrlField.classList.toggle('hidden', providerKey !== 'custom');
+        modelSuggestions.innerHTML = meta.models.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+        if (!keepModel) modelInput.value = meta.defaultModel;
+      }
+
+      function setDraftMode(mode) {
+        draftMode = mode;
+        modeBuiltinBtn.classList.toggle('active', mode === 'builtin');
+        modeLiveBtn.classList.toggle('active', mode === 'live');
+        builtinInfo.classList.toggle('hidden', mode !== 'builtin');
+        liveConfigSection.classList.toggle('hidden', mode !== 'live');
+        testConnBtn.classList.toggle('hidden', mode !== 'live');
+        clearKeyBtn.classList.toggle('hidden', mode !== 'live' || !apiKeyInput.value.trim());
+        testStatus.className = 'test-status';
+        testStatus.textContent = '';
+      }
+
+      function openSettings() {
+        providerSelect.value = settings.provider || 'gemini';
+        apiKeyInput.value = settings.apiKey || '';
+        apiKeyInput.type = 'password';
+        toggleKeyBtn.textContent = 'Show';
+        customBaseUrlInput.value = settings.customBaseUrl || 'https://openrouter.ai/api/v1';
+        modelInput.value = settings.model || PROVIDER_META[providerSelect.value].defaultModel;
+        tempInput.value = settings.temperature ?? 0.7;
+        tempVal.textContent = Number(tempInput.value).toFixed(1);
+        systemPromptInput.value = settings.systemPrompt || DEFAULT_SYSTEM_PROMPT;
+        populateProviderFields(providerSelect.value, true);
+        setDraftMode(settings.mode || 'builtin');
+        settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        settingsModal.classList.remove('open');
+      }
+
+      function saveSettingsFromModal() {
+        settings = {
+          mode: draftMode,
+          provider: providerSelect.value,
+          apiKey: apiKeyInput.value.trim(),
+          model: modelInput.value.trim() || PROVIDER_META[providerSelect.value].defaultModel,
+          customBaseUrl: customBaseUrlInput.value.trim(),
+          temperature: Number(tempInput.value) || 0.7,
+          systemPrompt: systemPromptInput.value.trim() || DEFAULT_SYSTEM_PROMPT
+        };
+        safeStorage.set(STORAGE_SETTINGS, settings);
+        updateModeUI();
+        closeSettings();
+        showToast(isLiveConfigured() ? `Live AI enabled (${PROVIDER_META[settings.provider].label})` : 'Using Built-in Career Counselor');
+      }
+
+      async function testConnection() {
+        const tempSettings = { ...settings };
+        settings = {
+          mode: 'live',
+          provider: providerSelect.value,
+          apiKey: apiKeyInput.value.trim(),
+          model: modelInput.value.trim() || PROVIDER_META[providerSelect.value].defaultModel,
+          customBaseUrl: customBaseUrlInput.value.trim(),
+          temperature: 0.2,
+          systemPrompt: 'Reply in 3 words: Connection works.'
+        };
+        testStatus.className = 'test-status pending';
+        testStatus.textContent = 'Testing connection...';
+        const t0 = performance.now();
+        try {
+          const reply = await callLiveAIStream([{ role: 'user', content: 'Say hello!' }], () => {}, undefined);
+          const ms = Math.round(performance.now() - t0);
+          testStatus.className = 'test-status ok';
+          testStatus.textContent = `Connected in ${ms}ms! Model replied: "${reply.trim().slice(0, 80)}"`;
+        } catch (err) {
+          testStatus.className = 'test-status err';
+          testStatus.textContent = err.message || 'Connection failed.';
+        } finally {
+          settings = tempSettings;
+        }
+      }
+
+      /* ---------------- Input & Drawer Helpers ---------------- */
+      function autoResizeInput() {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(150, chatInput.scrollHeight) + 'px';
+      }
+
+      function updateSendButton() {
+        if (isGenerating) {
+          sendBtn.disabled = false;
+        } else {
+          sendBtn.disabled = !chatInput.value.trim();
+        }
+      }
+
+      function closeMobileDrawer() {
+        if (window.innerWidth <= 900) {
+          sidebar.classList.add('collapsed');
+          drawerBackdrop.classList.remove('open');
+        }
+      }
+
+      /* ---------------- Subtle GoalGrid Petals ---------------- */
+      function spawnPetals() {
+        const layer = $('petal-layer');
+        const palette = ['#FFF0F5', '#CD9FA0', '#F8CCAA'];
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            const p = document.createElement('div');
+            p.className = 'petal';
+            const size = (Math.random() * 9 + 9) + 'px';
+            p.style.width = size;
+            p.style.height = size;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.backgroundColor = palette[Math.floor(Math.random() * palette.length)];
+            p.style.animationDuration = (Math.random() * 5 + 9) + 's';
+            layer.appendChild(p);
+            setTimeout(() => p.remove(), 14500);
+          }, i * 650);
+        }
+      }
+
+      /* ---------------- Events ---------------- */
+      if (window.innerWidth <= 900) {
+        sidebar.classList.add('collapsed');
+      }
+
+      $('toggleSidebarBtn').addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('collapsed');
+        if (window.innerWidth <= 900) {
+          drawerBackdrop.classList.toggle('open', !collapsed);
+        }
+      });
+
+      drawerBackdrop.addEventListener('click', closeMobileDrawer);
+      $('newChatBtn').addEventListener('click', startNewChat);
+      $('headerNewBtn').addEventListener('click', startNewChat);
+      $('exportBtn').addEventListener('click', exportActiveChat);
+      searchChatsInput.addEventListener('input', renderSidebar);
+
+      $('promptGrid').addEventListener('click', e => {
+        const card = e.target.closest('.prompt-card');
+        if (!card) return;
+        sendMessage(card.dataset.prompt);
+      });
+
+      composerForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (isGenerating) stopGeneration();
+        else sendMessage();
+      });
+
+      chatInput.addEventListener('input', () => {
+        autoResizeInput();
+        updateSendButton();
+      });
+
+      chatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (isGenerating) return;
+          if (chatInput.value.trim()) sendMessage();
+        }
+      });
+
+      chatScroll.addEventListener('scroll', () => {
+        scrollBottomBtn.classList.toggle('show', !isNearBottom());
+      });
+
+      scrollBottomBtn.addEventListener('click', () => scrollToBottom(true));
+
+      $('modeBadgeBtn').addEventListener('click', openSettings);
+      $('openSettingsBtn').addEventListener('click', openSettings);
+      $('welcomeSettingsLink').addEventListener('click', openSettings);
+      $('closeSettingsBtn').addEventListener('click', closeSettings);
+      $('cancelSettingsBtn').addEventListener('click', closeSettings);
+      $('saveSettingsBtn').addEventListener('click', saveSettingsFromModal);
+      $('testConnBtn').addEventListener('click', testConnection);
+
+      clearKeyBtn.addEventListener('click', () => {
+        apiKeyInput.value = '';
+        clearKeyBtn.classList.add('hidden');
+        showToast('API key cleared from form (click Save to apply)');
+      });
+
+      modeBuiltinBtn.addEventListener('click', () => setDraftMode('builtin'));
+      modeLiveBtn.addEventListener('click', () => setDraftMode('live'));
+      providerSelect.addEventListener('change', () => populateProviderFields(providerSelect.value, false));
+      apiKeyInput.addEventListener('input', () => {
+        clearKeyBtn.classList.toggle('hidden', draftMode !== 'live' || !apiKeyInput.value.trim());
+      });
+      toggleKeyBtn.addEventListener('click', () => {
+        const hidden = apiKeyInput.type === 'password';
+        apiKeyInput.type = hidden ? 'text' : 'password';
+        toggleKeyBtn.textContent = hidden ? 'Hide' : 'Show';
+      });
+      tempInput.addEventListener('input', () => {
+        tempVal.textContent = Number(tempInput.value).toFixed(1);
+      });
+
+      settingsModal.addEventListener('click', e => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (settingsModal.classList.contains('open')) closeSettings();
+          else closeMobileDrawer();
+        }
+      });
+
+      /* ---------------- Boot ---------------- */
+      renderAll();
+      spawnPetals();
+      setInterval(spawnPetals, 11000);
+    })();
+  </script>
+</body>
+</html>
